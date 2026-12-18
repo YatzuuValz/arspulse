@@ -1,0 +1,110 @@
+---
+// Choice: one story told on three platforms. From 960px all three stand side by side, so the point
+// lands without a click. On phones native radios switch between them (no JS, arrow keys for free).
+import Img from './Img.astro';
+import { byId } from '../content/works';
+import { strings, formatViews, formatDate, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const s = t.story;
+const options = [
+  { key: 'tiktok', work: byId('tt-avengers-trailer') },
+  { key: 'instagram', work: byId('ig-rt-scores') },
+  { key: 'youtube', work: byId('yt-doomsday') },
+] as const;
+---
+<section class="section section--deep story" aria-labelledby="story-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="hook" id="story-title">{s.h2[0]}<em>{s.h2[1]}</em></h2>
+      <p>{s.body}</p>
+    </div>
+
+    <div class="story__body">
+      <fieldset class="story__pick">
+        <legend class="visually-hidden">{s.legend}</legend>
+        {options.map((o, i) => (
+          <label class="opt">
+            <input type="radio" name={`story-${lang}`} value={o.key} checked={i === 0} />
+            <span class="opt__platform">{t.platform[o.key]}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="stage">
+        {options.map((o) => (
+          <figure class:list={['stage__item', `stage__item--${o.key}`]} data-for={o.key}>
+            <a class="stage__frame" href={o.work.url} target="_blank" rel="noopener">
+              <Img
+                src={o.work.image!}
+                alt={`${t.platform[o.work.platform]}: ${o.work.title}`}
+                lang={lang === 'en' ? 'id' : undefined}
+                sizes={o.key === 'youtube' ? '(min-width: 960px) 44vw, 90vw' : '(min-width: 960px) 22vw, 80vw'}
+                widths={o.key === 'youtube' ? [480, 720, 960, 1280] : [360, 480, 720, 960]}
+              />
+            </a>
+            <figcaption>
+              <span class="stage__platform"><strong>{t.platform[o.key]}</strong> · {s.formats[o.key]}</span>
+              <span class="stage__title" lang={lang === 'en' ? 'id' : undefined}>{o.work.title}</span>
+              <span class="meta">{o.work.views !== null && <>{formatViews(o.work.views, lang)} views · </>}{formatDate(o.work.date, lang)}</span>
+              <a class="stage__open" href={o.work.url} target="_blank" rel="noopener">{s.open} {t.platform[o.key]}<span class="visually-hidden"> {t.newTab}</span></a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story__body { display: grid; gap: 24px; }
+
+  .story__pick {
+    border: 0; padding: 0; min-width: 0; display: grid; gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  }
+  .opt {
+    position: relative; display: grid; place-items: center; cursor: pointer; min-height: 48px;
+    padding: 10px 12px; border-radius: var(--r-card); border: 1px solid var(--line);
+    transition: background-color var(--t-hover) ease, border-color var(--t-hover) ease;
+  }
+  @media (hover: hover) { .opt:hover { background: var(--hover); } }
+  .opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .opt:has(input:checked) { background: var(--navy); border-color: var(--yellow); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  .opt__platform { font-family: var(--font-display); font-weight: 700; font-size: var(--step-0); }
+
+  .stage { display: grid; }
+  .stage__item {
+    grid-area: 1 / 1; display: grid; gap: 16px; align-content: start; justify-items: start;
+    opacity: 0; visibility: hidden;
+  }
+  .stage__frame { display: block; width: 100%; border-radius: var(--r-panel); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .stage__item--tiktok .stage__frame, .stage__item--instagram .stage__frame { max-width: 420px; }
+  .stage__frame :global(img) { width: 100%; height: auto; }
+  .stage figcaption { display: grid; gap: 6px; max-width: 52ch; }
+  .stage__platform { color: var(--text-2); }
+  .stage__platform strong { color: var(--text); font-weight: 600; }
+  .stage__title { font-weight: 600; font-size: var(--step-1); line-height: 1.35; }
+  .stage__open { color: var(--yellow); font-weight: 600; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* phones and tablets: the chosen platform */
+  .story__body:has(input[value="tiktok"]:checked) [data-for="tiktok"],
+  .story__body:has(input[value="instagram"]:checked) [data-for="instagram"],
+  .story__body:has(input[value="youtube"]:checked) [data-for="youtube"] {
+    opacity: 1; visibility: visible; transition: opacity 200ms var(--ease-out);
+  }
+  /* browsers without :has() show the first one */
+  @supports not selector(:has(*)) { [data-for="tiktok"] { opacity: 1; visibility: visible; } }
+
+  /* wide screens: all three at once, bottoms of the prints aligned */
+  @media (min-width: 960px) {
+    .story__pick { display: none; }
+    .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: clamp(20px, 2.4vw, 40px); }
+    .story__body .stage__item { grid-area: auto; grid-row: span 2; grid-template-rows: subgrid; opacity: 1; visibility: visible; transition: none; }
+    .stage__frame { align-self: end; }
+    .stage figcaption { align-self: start; }
+  }
+</style>

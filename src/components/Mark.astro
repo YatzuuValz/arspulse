@@ -1,0 +1,14 @@
+---
+// The Arspulse mark (heartbeat line into the fox), traced from the 900px logo by scripts/trace-logo.py.
+// `line` extends the flat start of the heartbeat far to the left, for the opening's drawn line.
+import raw from '../assets/mark.svg?raw';
+
+interface Props { class?: string; line?: boolean; title?: string }
+const { class: cls, line = false, title } = Astro.props;
+const paths = [...raw.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('');
+---
+<svg class={cls} viewBox="0 236 900 394" fill="currentColor" fill-rule="evenodd" overflow={line ? 'visible' : undefined}
+  role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
+  {line && <rect x="-40000" y="484" width="40001" height="15" />}
+  <path d={paths} />
+</svg>

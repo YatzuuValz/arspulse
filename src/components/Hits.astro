@@ -1,0 +1,88 @@
+---
+// New context: the most watched works, numbers attached to the work they belong to.
+import Img from './Img.astro';
+import { byId } from '../content/works';
+import { strings, channels, formatViews, formatDate, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const h = t.hits;
+const hits = ['tt-joe-taslim', 'tt-avengers-trailer', 'yt-doomsday', 'yt-ps5-30fps', 'yt-one-piece'].map(byId);
+const nf = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-GB');
+---
+<section class="section section--ink hits" aria-labelledby="hits-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="hook" id="hits-title">{h.h2[0]}<em>{h.h2[1]}</em></h2>
+      <p>{h.body}</p>
+    </div>
+
+    <ol class="hits__list" role="list">
+      {hits.map((w, i) => (
+        <li class:list={['hit', { 'hit--top': i === 0 }]}>
+          <a class="hit__link" href={w.url} target="_blank" rel="noopener">
+            <span class:list={['hit__thumb', `hit__thumb--${w.platform}`]}>
+              <Img src={w.image!} alt="" sizes={w.platform === 'youtube' ? '160px' : '96px'} widths={w.platform === 'youtube' ? [160, 320] : [120, 240]} />
+            </span>
+            <span class="hit__num">{formatViews(w.views!, lang)} <span class="hit__unit">{h.views}</span></span>
+            <span class="hit__title"><span lang={lang === 'en' ? 'id' : undefined}>{w.title}</span><span class="visually-hidden"> {t.newTab}</span></span>
+            <span class="hit__meta meta">{t.platform[w.platform]} · {formatDate(w.date, lang)}{w.with && <> · {h.with} {w.with}</>}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <div class="hits__foot">
+      <p class="hits__output">{h.output}</p>
+      <ul class="chans" role="list" aria-label={h.channels}>
+        {channels.map((c) => (
+          <li><span class="chans__name">{c.name}</span> <span class="num">{nf.format(c.count)}</span> {c.unit[lang]}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hits__list { display: grid; border-top: 1px solid var(--line-strong); }
+  .hit { border-bottom: 1px solid var(--line); }
+  .hit__link {
+    display: grid; align-items: center; gap: 4px 20px; padding: 20px 0; text-decoration: none;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-areas: "thumb num" "thumb title" "thumb meta";
+  }
+  @media (min-width: 860px) {
+    .hit__link {
+      grid-template-columns: 120px minmax(260px, 3fr) minmax(0, 5fr) minmax(160px, 2fr);
+      grid-template-areas: "thumb num title meta";
+      gap: 32px;
+    }
+    .hit__meta { justify-self: end; text-align: right; }
+  }
+  .hit__thumb { grid-area: thumb; display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); justify-self: start; }
+  .hit__thumb--youtube { width: 100%; }
+  .hit__thumb--youtube :global(img) { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+  .hit__thumb--tiktok { width: 72%; }
+  @media (min-width: 860px) { .hit__thumb--tiktok { width: 72px; } }
+  .hit__thumb :global(img) { width: 100%; height: auto; }
+
+  .hit__num {
+    grid-area: num; font-family: var(--font-display); font-weight: 800; line-height: 1;
+    font-size: min(var(--step-3), 9vw);
+  }
+  .hit--top .hit__num { color: var(--yellow); font-size: min(var(--step-4), 12vw); }
+  .hit--top .hit__unit { display: block; margin-top: 8px; }
+  .hit__unit { font-family: var(--font-text); font-weight: 500; font-size: var(--step--1); color: var(--text-3); text-transform: none; }
+  .hit__title { grid-area: title; font-weight: 500; color: var(--text-2); }
+  @media (hover: hover) { .hit__link:hover .hit__title { color: var(--text); text-decoration: underline; } }
+  .hit__meta { grid-area: meta; }
+
+  .hits__foot {
+    margin-top: 40px; display: grid; gap: 20px;
+  }
+  @media (min-width: 860px) { .hits__foot { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 48px; } }
+  .hits__output { color: var(--text-2); max-width: 52ch; }
+  .chans { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--text-3); font-size: var(--step--1); }
+  .chans__name { color: var(--text-2); font-weight: 600; }
+</style>

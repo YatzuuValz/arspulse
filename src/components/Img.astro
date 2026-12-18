@@ -1,0 +1,33 @@
+---
+// One responsive image: AVIF + WebP from the source, sized by `sizes`.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  /** The LCP image: eager and fetched first. */
+  priority?: boolean;
+  class?: string;
+  /** Language of the alt text, when it differs from the page. */
+  lang?: string;
+}
+const { src, alt, sizes, widths = [240, 360, 480, 720, 960, 1440], eager = false, priority = false, class: cls, lang } = Astro.props;
+const usable = widths.filter((w) => w <= src.width);
+---
+<Picture
+  src={src}
+  alt={alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={usable}
+  sizes={sizes}
+  loading={eager || priority ? 'eager' : 'lazy'}
+  decoding="async"
+  fetchpriority={priority ? 'high' : undefined}
+  class={cls}
+  lang={lang}
+/>

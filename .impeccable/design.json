@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T10:25:24+00:00",
+  "title": "Design System: Arspulse Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#06122b",
+        "tonalRamp": [
+          "#152038",
+          "#103174",
+          "#1745a6",
+          "#1e5ad7",
+          "#487be5",
+          "#799eec",
+          "#aec5f4",
+          "#ecf0f8"
+        ]
+      },
+      "navy-deep": {
+        "role": "neutral",
+        "displayName": "Navy Deep",
+        "canonical": "#0a1f4a",
+        "tonalRamp": [
+          "#152038",
+          "#103175",
+          "#1646a6",
+          "#1d5ad8",
+          "#477be6",
+          "#789eed",
+          "#aec5f4",
+          "#ecf0f8"
+        ]
+      },
+      "pulse-navy": {
+        "role": "neutral",
+        "displayName": "Pulse Navy",
+        "canonical": "#10316c",
+        "tonalRamp": [
+          "#152137",
+          "#113473",
+          "#184ba4",
+          "#2061d5",
+          "#4981e4",
+          "#7aa2eb",
+          "#afc7f3",
+          "#edf1f8"
+        ]
+      },
+      "royal": {
+        "role": "neutral",
+        "displayName": "Royal",
+        "canonical": "#1b4487",
+        "tonalRamp": [
+          "#172336",
+          "#16386e",
+          "#1f4f9d",
+          "#2967cc",
+          "#5186dc",
+          "#7fa6e6",
+          "#b2caf0",
+          "#edf1f7"
+        ]
+      },
+      "fox-yellow": {
+        "role": "primary",
+        "displayName": "Fox Yellow",
+        "canonical": "#fdbf30",
+        "tonalRamp": [
+          "#3d2f10",
+          "#835c01",
+          "#bb8302",
+          "#f2aa02",
+          "#fdbf30",
+          "#fed067",
+          "#fee3a4",
+          "#faf5eb"
+        ]
+      },
+      "fox-yellow-press": {
+        "role": "primary",
+        "displayName": "Fox Yellow Press",
+        "canonical": "#e9ab1c",
+        "tonalRamp": [
+          "#392e13",
+          "#79580c",
+          "#ac7d11",
+          "#dfa216",
+          "#edb840",
+          "#f1cb74",
+          "#f7e0ab",
+          "#f9f5ec"
+        ]
+      },
+      "ice-white": {
+        "role": "neutral",
+        "displayName": "Ice White",
+        "canonical": "#f0f8ff",
+        "tonalRamp": [
+          "#0f283d",
+          "#004785",
+          "#0065bd",
+          "#0083f5",
+          "#2e9dff",
+          "#66b8ff",
+          "#a3d4ff",
+          "#ebf3fa"
+        ]
+      },
+      "text-soft": {
+        "role": "neutral",
+        "displayName": "Text Soft",
+        "canonical": "#b8c6e3",
+        "tonalRamp": [
+          "#1c2330",
+          "#26385f",
+          "#355087",
+          "#4568b0",
+          "#6987c4",
+          "#91a7d4",
+          "#bdcae5",
+          "#eff1f6"
+        ]
+      },
+      "text-quiet": {
+        "role": "neutral",
+        "displayName": "Text Quiet",
+        "canonical": "#9fb3d9",
+        "tonalRamp": [
+          "#1c2330",
+          "#26395f",
+          "#365287",
+          "#456aaf",
+          "#6988c4",
+          "#91a8d4",
+          "#bdcbe5",
+          "#eff1f6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page H1 only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2s and the sign-off line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Service names, option labels, hit numbers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and the work index."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Section intros in Text Soft."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta lines in Text Quiet."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hairline",
+        "value": "0 0 0 1px rgb(240 248 255 / 0.1)",
+        "purpose": "Ring around prints and frames."
+      },
+      {
+        "name": "hairline-strong",
+        "value": "0 0 0 1px rgb(240 248 255 / 0.18)",
+        "purpose": "Print ring on hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Enters, swaps, the crop pan."
+      },
+      {
+        "name": "ease-draw",
+        "value": "cubic-bezier(0.45, 0, 0.2, 1)",
+        "purpose": "The heartbeat line draw."
+      },
+      {
+        "name": "t-press",
+        "value": "100ms",
+        "purpose": "Button press scale 0.97."
+      },
+      {
+        "name": "t-hover",
+        "value": "150ms",
+        "purpose": "Hover colour changes."
+      },
+      {
+        "name": "t-swap",
+        "value": "240ms",
+        "purpose": "State swaps."
+      },
+      {
+        "name": "t-enter",
+        "value": "400ms",
+        "purpose": "Opening rise and settle, crop pan."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "index",
+        "value": "760px"
+      },
+      {
+        "name": "nav",
+        "value": "880px"
+      },
+      {
+        "name": "md",
+        "value": "960px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "episodes",
+        "value": "1100px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one yellow action per view.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Ajak kerja sama</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;border:1px solid transparent;transition:background-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-primary{background:#fdbf30;color:#06122b}.ds-btn-primary:hover{background:#e9ab1c}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary action beside the primary.",
+      "html": "<a class=\"ds-btn ds-btn-quiet\" href=\"#\">Lihat karya</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;transition:background-color 150ms ease,border-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-quiet{color:#f0f8ff;border:1px solid rgb(240 248 255 / 0.18);background:#06122b}.ds-btn-quiet:hover{background:rgb(240 248 255 / 0.06);border-color:rgb(240 248 255 / 0.3)}"
+    },
+    {
+      "name": "Hook Headline",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "White setup, one yellow hook, Poppins 800 caps.",
+      "html": "<h2 class=\"ds-hook\">Satu cerita, <em>tiga platform</em></h2>",
+      "css": ".ds-hook{margin:0;font:800 clamp(2.125rem,1.4rem + 3vw,4rem)/1.04 Poppins,system-ui,sans-serif;letter-spacing:-0.01em;text-transform:uppercase;color:#f0f8ff;background:#06122b;padding:16px}.ds-hook em{font-style:normal;color:#fdbf30}"
+    },
+    {
+      "name": "Post Print",
+      "kind": "card",
+      "refersTo": "post-print",
+      "description": "A real post at 4:5, linked to the original.",
+      "html": "<a class=\"ds-print\" href=\"#\"><span class=\"ds-print__art\">4:5 post</span></a>",
+      "css": ".ds-print{display:block;width:160px;border-radius:12px;overflow:hidden;background:#0a1f4a;box-shadow:0 0 0 1px rgb(240 248 255 / 0.1);transition:box-shadow 150ms ease}.ds-print:hover{box-shadow:0 0 0 1px rgb(240 248 255 / 0.18)}.ds-print:focus-visible{outline:2px solid #fdbf30;outline-offset:4px}.ds-print__art{display:grid;place-items:end start;aspect-ratio:4/5;padding:12px;color:#fdbf30;font:800 0.875rem/1.1 Poppins,system-ui,sans-serif;text-transform:uppercase;background:linear-gradient(#1b4487,#10316c)}"
+    },
+    {
+      "name": "Option Tile",
+      "kind": "chip",
+      "refersTo": "option",
+      "description": "Native radio as a 48px tile; selected is Pulse Navy with a yellow border.",
+      "html": "<label class=\"ds-opt\"><input type=\"radio\" name=\"ds\" checked><span>TikTok</span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"ds\"><span>YouTube</span></label>",
+      "css": ".ds-opt{position:relative;display:inline-grid;place-items:center;min-height:48px;min-width:104px;padding:10px 12px;border-radius:12px;border:1px solid rgb(240 248 255 / 0.1);color:#f0f8ff;font:700 1rem Poppins,system-ui,sans-serif;background:#0a1f4a;transition:background-color 150ms ease,border-color 150ms ease;cursor:pointer;margin-right:8px}.ds-opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.ds-opt:hover{background:rgb(240 248 255 / 0.06)}.ds-opt:has(input:checked){background:#10316c;border-color:#fdbf30}.ds-opt:has(input:focus-visible){outline:2px solid #fdbf30;outline-offset:3px}"
+    },
+    {
+      "name": "Heartbeat Line",
+      "kind": "custom",
+      "refersTo": "signature",
+      "description": "Full-width rule that spikes into the logo pulse; draws once in the opening.",
+      "html": "<svg class=\"ds-pulse\" viewBox=\"0 0 400 40\" aria-hidden=\"true\"><path d=\"M0 30H330l6-14 6 22 6-30 6 22H400\" fill=\"none\" stroke=\"#f0f8ff\" stroke-width=\"2\"/></svg>",
+      "css": ".ds-pulse{display:block;width:100%;max-width:400px;background:#06122b}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Contact Sheet",
+    "overview": "The site is a contact sheet of the brand's own posts. Every surface is a ground for the real 4:5 prints, shown as they were published, with nothing redrawn. The page adds only three things the posts don't carry: the order they are read in, the numbers under them, and one heartbeat line that draws once and ends in the logo fox. The headline voice is the posts' own: heavy geometric caps, one phrase in Fox Yellow.\n\nNavy steps from Ink to Pulse Navy to separate sections. Nothing glows, blurs into gradients or floats on shadows. Depth comes from the prints themselves. Jazpy, the fox mascot, appears only where the brand's own artwork puts him: peeking from an edge.\n\nThe North Star name and the colour names are the documenter's proposal from the build. The owner has not confirmed them yet.",
+    "keyCharacteristics": [
+      "Real posts at 4:5 with 12px corners are the hero, every time",
+      "Stepped navy grounds (#06122B → #0A1F4A → #10316C), flat",
+      "Fox Yellow only on hook phrases, the primary action and the selection",
+      "Poppins 800 caps headlines with one yellow hook; Schibsted Grotesk for reading",
+      "One authored motion moment; everything else is state change"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Fox Yellow marks the hook phrase, the primary action, the selection and focus. It never fills a section and never becomes a second gradient.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stepped Ground Rule",
+        "body": "Sections change ground by stepping along the navy ramp, never by gradients, glows or images behind text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hook Rule",
+        "body": "A headline is two parts: a white setup and a yellow hook (`<em>`), exactly like the posts. Never two hooks; never a hook in body text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lining Figures Rule",
+        "body": "Numbers use lining figures, not tabular. Tabular figures put a gap around the comma in \"530,9 rb\" in these faces.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** show the brand's posts as published, at 4:5 with 12px corners, linked to the original.",
+      "**Do** write every headline as white setup + one yellow hook in Poppins 800 caps.",
+      "**Do** step section grounds along Ink #06122B, Navy Deep #0A1F4A and Pulse Navy #10316C.",
+      "**Do** keep motion to the one opening moment, gated by `prefers-reduced-motion: no-preference`. Use 400ms enters with `cubic-bezier(0.16, 1, 0.3, 1)`.",
+      "**Do** keep every claim traceable to a post, a public count or a dated fact."
+    ],
+    "donts": [
+      "**Don't** add gradients, glows, glass cards or drop shadows. Depth comes from the prints.",
+      "**Don't** use Fox Yellow for fills, backgrounds or more than one phrase per headline.",
+      "**Don't** redraw, crop over or overlay the brand's artwork, including length or view badges on thumbnails.",
+      "**Don't** add inline scripts or styles. The CSP has no 'unsafe-inline'.",
+      "**Don't** add looping, scroll-triggered or hover-lift motion."
+    ]
+  }
+}

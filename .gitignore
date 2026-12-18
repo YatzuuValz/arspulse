@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.impeccable/review/
+
+# local tool output and installed skills (reinstall from docs/SKILLS-RESEARCH.md)
+.claude/skills/
+.claude/settings.local.json
+.playwright-cli/
+.taste-skill/

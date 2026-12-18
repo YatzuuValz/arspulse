@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Opening from './Opening.astro';
+import Series from './Series.astro';
+import Sequence from './Sequence.astro';
+import Story from './Story.astro';
+import Crop from './Crop.astro';
+import Hits from './Hits.astro';
+import WorkIndex from './WorkIndex.astro';
+import Partner from './Partner.astro';
+import Enquiry from './Enquiry.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+  <Nav lang={lang} />
+  <main>
+    <Opening lang={lang} />
+    <Series lang={lang} />
+    <Sequence lang={lang} />
+    <Story lang={lang} />
+    <Crop lang={lang} />
+    <Hits lang={lang} />
+    <WorkIndex lang={lang} />
+    <Partner lang={lang} />
+    <Enquiry lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>

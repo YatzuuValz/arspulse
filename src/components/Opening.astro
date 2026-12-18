@@ -1,0 +1,172 @@
+---
+// Taste "proofs" opening: a contact strip of real posts with one large print (the 530.9K TikTok),
+// a heartbeat line the prints stand on, then title, one paragraph and the actions.
+import Img from './Img.astro';
+import Mark from './Mark.astro';
+import { byId } from '../content/works';
+import { strings, formatViews, formatDate, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const o = t.opening;
+
+// Order on the strip; `lift` is the large print. `wide` prints only show from 1024px.
+const strip = [
+  { id: 'ig-window', wide: true },
+  { id: 'ig-doomsday' },
+  { id: 'tt-joe-taslim', lift: true },
+  { id: 'ig-metroid' },
+  { id: 'ig-squadron' },
+  { id: 'ig-gta-crimes', wide: true },
+].map((s) => ({ ...s, work: byId(s.id) }));
+const lifted = strip.find((s) => s.lift)!.work;
+---
+<section class="opening" id="top" aria-labelledby="opening-title">
+  <div class="opening__in wrap">
+    <ul class="strip" role="list" aria-label={o.stripLabel}>
+      {strip.map(({ work, lift, wide }) => (
+        <li class:list={['strip__item', { 'strip__item--lift': lift, 'strip__item--wide': wide }]}>
+          <a class="print" href={work.url} target="_blank" rel="noopener">
+            <Img
+              src={work.image!}
+              alt={`${t.platform[work.platform]}: ${work.title}`}
+              lang={lang === 'en' ? 'id' : undefined}
+              sizes={lift ? '(min-width: 1024px) 400px, 62vw' : '(min-width: 1024px) 180px, 22vw'}
+              widths={lift ? [360, 480, 720, 960] : [160, 240, 360]}
+              eager={!wide}
+              priority={lift}
+            />
+            <span class="visually-hidden">{t.newTab}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="pulse" aria-hidden="true">
+      <Mark class="pulse__mark" line />
+    </div>
+
+    <p class="lift-caption meta">
+      <strong>{formatViews(lifted.views!, lang)} views</strong>
+      <span>{t.platform[lifted.platform]} · {formatDate(lifted.date, lang)}</span>
+    </p>
+
+    <div class="opening__text" id="isi">
+      <h1 class="hook opening__title" id="opening-title">{o.h1[0]}<em>{o.h1[1]}</em></h1>
+      <p class="opening__context">{o.context}</p>
+      <div class="opening__actions">
+        <a class="btn btn--primary" href="#mulai">{o.cta}</a>
+        <a class="btn btn--quiet" href="#karya">{o.secondary}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening { background: var(--ink); }
+  .opening__in {
+    display: grid;
+    padding-top: clamp(20px, 3vw, 40px);
+    padding-bottom: clamp(56px, 7vw, 96px);
+    min-height: calc(100svh - var(--nav-h));
+    align-content: end;
+    grid-template-columns: minmax(0, 1fr);
+    --gap: 8px;
+    --lift-w: calc((100vw - 2 * var(--pad-x) - var(--gap)) * 0.75);
+  }
+  @media (min-width: 1024px) {
+    .opening__in {
+      --gap: 12px;
+      /* the whole opening fits one screen: the large print takes what the text row leaves */
+      --lift-w: clamp(240px, calc((100svh - var(--nav-h) - 340px) * 0.8), 30%);
+      padding-bottom: 40px;
+    }
+  }
+
+  /* ---------- the strip ---------- */
+  .strip {
+    display: grid;
+    grid-template-columns: var(--lift-w) minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: var(--gap);
+    align-items: end;
+  }
+  .strip__item { min-width: 0; }
+  .strip__item--lift { grid-column: 1; grid-row: 1 / span 3; }
+  .strip__item:not(.strip__item--lift) { grid-column: 2; }
+  .strip__item--wide { display: none; }
+  .strip__item--lift .print { border-radius: var(--r-panel); }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .opening__in { --gap: 10px; --lift-w: 40%; min-height: 0; }
+    .strip { grid-template-columns: minmax(0, 1fr) var(--lift-w) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; }
+    .strip__item, .strip__item:not(.strip__item--lift) { grid-column: auto; grid-row: auto; }
+    .lift-caption { margin-left: calc((100% - var(--lift-w) - 3 * var(--gap)) / 3 + var(--gap)); }
+  }
+  @media (min-width: 1024px) {
+    .strip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--lift-w) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto;
+    }
+    .strip__item, .strip__item:not(.strip__item--lift) { grid-column: auto; grid-row: auto; }
+    .strip__item--wide { display: block; }
+  }
+
+  .print { transition: box-shadow var(--t-hover) ease; }
+  @media (hover: hover) {
+    .print:hover { box-shadow: 0 0 0 1px var(--line-strong); }
+    .strip__item:not(.strip__item--lift) .print:hover :global(img) { filter: brightness(1.06); }
+  }
+  .print :global(img) { transition: filter var(--t-hover) ease; }
+
+  /* ---------- the heartbeat line the prints stand on ---------- */
+  .pulse {
+    position: relative; overflow: hidden; margin-top: 12px;
+    display: flex; justify-content: flex-end; color: var(--text);
+    height: clamp(36px, 3.4vw, 48px);
+  }
+  .pulse :global(.pulse__mark) { height: 100%; width: auto; flex: none; }
+
+  .lift-caption {
+    display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+    margin-top: 4px; color: var(--text-2);
+  }
+  .lift-caption strong { color: var(--yellow); font-weight: 600; font-size: var(--step-1); font-variant-numeric: normal; }
+  @media (min-width: 1024px) {
+    /* line up under the large print: two columns + gaps in */
+    .lift-caption { margin-left: calc((100% - var(--lift-w) - 5 * var(--gap)) / 5 * 2 + 2 * var(--gap)); }
+  }
+
+  /* ---------- title row ---------- */
+  .opening__text {
+    display: grid; gap: 20px; margin-top: clamp(28px, 3vw, 36px);
+  }
+  .opening__title { font-size: min(var(--step-5), 11.5vw); }
+  @media (max-width: 639px) { .opening__title { max-width: 14ch; } }
+  @media (min-width: 1024px) { .opening__title { font-size: clamp(3rem, 1rem + 3.2vw, 4.25rem); } }
+  .opening__context { color: var(--text-2); font-size: var(--step-1); max-width: 46ch; }
+  .opening__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (min-width: 1024px) {
+    .opening__text { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 40px; }
+    .opening__title { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1280px) {
+    .opening__text { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) auto; }
+    .opening__title { grid-column: auto; }
+    .opening__actions { flex-direction: column; align-items: stretch; }
+  }
+
+  /* ---------- the one authored moment ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { animation: draw 900ms var(--ease-draw) 120ms both; }
+    .opening__title { animation: rise var(--t-enter) var(--ease-out) both; }
+    .strip__item--lift .print { animation: settle var(--t-enter) var(--ease-out) 80ms both; }
+  }
+  @keyframes draw {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes rise { from { transform: translateY(12px); } }
+  @keyframes settle { from { transform: translateY(10px); } }
+</style>

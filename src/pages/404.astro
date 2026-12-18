@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { strings } from '../content/site';
+const t = strings.id.notFound;
+const en = strings.en.notFound;
+---
+<Base lang="id" title="404 · Arspulse">
+  <main class="nf wrap">
+    <Mark class="nf__mark" />
+    <h1 class="hook">{t.h1[0]}<em>{t.h1[1]}</em></h1>
+    <p>{t.body} <span lang="en">{en.body}</span></p>
+    <a class="btn btn--primary" href="/">{t.back}</a>
+  </main>
+</Base>
+
+<style>
+  .nf { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 24px; padding-block: 64px; }
+  .nf :global(.nf__mark) { width: 160px; height: auto; color: var(--text); }
+  .nf p { color: var(--text-2); max-width: 48ch; font-size: var(--step-1); }
+  .nf span { display: block; color: var(--text-3); margin-top: 4px; }
+</style>

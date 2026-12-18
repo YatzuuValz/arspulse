@@ -1,0 +1,108 @@
+---
+// Shortlist + Enquiry: tick formats, the email opens with them written in. No backend.
+// Without JS the email link still works, with the empty template.
+import { Image } from 'astro:assets';
+import jazpy from '../assets/jazpy/jazpy-clapper.png';
+import { strings, contact, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const e = t.enquiry;
+const formats = t.partner.services.map((s) => s.name);
+const mailto = (body: string) => `mailto:${contact.email}?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(body)}`;
+if (contact.placeholder) console.warn('[arspulse] contact details are still placeholders (src/content/site.ts)');
+const wa = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(e.waText)}`;
+---
+<section class="section section--navy enquiry" id="mulai" aria-labelledby="mulai-title">
+  <div class="wrap enquiry__grid">
+    <div class="enquiry__text">
+      <h2 class="hook" id="mulai-title">{e.h2[0]}<em>{e.h2[1]}</em></h2>
+      <p class="enquiry__body">{e.body}</p>
+      <dl class="contact">
+        <div><dt class="visually-hidden">Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
+        <div><dt class="visually-hidden">WhatsApp</dt><dd><a href={wa} target="_blank" rel="noopener">{contact.whatsappLabel}</a></dd></div>
+      </dl>
+      {contact.placeholder && <p class="contact__note meta">{e.placeholder}</p>}
+    </div>
+
+    <div class="pick" data-shortlist data-email={contact.email} data-subject={e.subject} data-empty={e.mail([]).match(/^- \(.*\)$/m)![0]}>
+      <fieldset>
+        <legend class="pick__legend">{e.legend}</legend>
+        <ul class="pick__list" role="list">
+          {formats.map((f) => (
+            <li>
+              <label class="check">
+                <input type="checkbox" name="format" value={f} />
+                <span class="check__box" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span>{f}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      <div class="pick__actions">
+        <a class="btn btn--primary" href={mailto(e.mail([]))} data-send>{e.send}</a>
+        <span class="meta">{e.or}</span>
+        <a class="btn btn--quiet" href={wa} target="_blank" rel="noopener">{e.whatsapp}<span class="visually-hidden"> {t.newTab}</span></a>
+      </div>
+      <template data-mail-template>{e.mail(['%FORMATS%']).replace('- %FORMATS%', '%FORMATS%')}</template>
+    </div>
+
+    <div class="signoff">
+      <p class="signoff__line" lang="en">{e.signoff}</p>
+      <Image src={jazpy} alt="" width={129} height={170} class="signoff__jazpy" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<script is:inline src="/js/shortlist.js" defer></script>
+
+<style>
+  .enquiry { padding-bottom: 0; overflow: hidden; }
+  .enquiry__grid { display: grid; gap: 40px; }
+  @media (min-width: 960px) {
+    .enquiry__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 64px; align-items: start; }
+  }
+  .enquiry__body { color: var(--text-2); font-size: var(--step-1); max-width: 44ch; margin-top: 20px; }
+  .contact { margin-top: 28px; display: grid; gap: 4px; font-size: var(--step-2); font-weight: 600; }
+  .contact a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  @media (hover: hover) { .contact a:hover { border-color: var(--yellow); } }
+  .contact__note { margin-top: 12px; max-width: 44ch; }
+
+  .pick { background: rgb(6 18 43 / 0.45); border: 1px solid var(--line-strong); border-radius: var(--r-panel); padding: clamp(20px, 3vw, 32px); }
+  .pick fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .pick__legend { font-weight: 600; margin-bottom: 12px; padding: 0; }
+  .pick__list { display: grid; gap: 4px; }
+  .check {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; margin-inline: -12px;
+    border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t-hover) ease;
+  }
+  @media (hover: hover) { .check:hover { background: var(--hover); } }
+  .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .check__box {
+    flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--text-3);
+    display: grid; place-items: center; color: var(--ink);
+    transition: background-color var(--t-hover) ease, border-color var(--t-hover) ease;
+  }
+  .check__box svg { width: 16px; height: 16px; opacity: 0; transform: scale(0.9); transition: opacity var(--t-hover) ease, transform 200ms var(--ease-out); }
+  .check:has(input:checked) .check__box { background: var(--yellow); border-color: var(--yellow); }
+  .check:has(input:checked) .check__box svg { opacity: 1; transform: none; }
+  .check:has(input:focus-visible) { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .pick__actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+  .signoff {
+    grid-column: 1 / -1; position: relative; margin-top: clamp(24px, 4vw, 48px);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+    border-top: 1px solid var(--line-strong); padding-top: 32px;
+  }
+  .signoff__line {
+    font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 0.98;
+    font-size: min(var(--step-4), 10vw); color: var(--text); max-width: 16ch; padding-bottom: clamp(40px, 6vw, 72px);
+  }
+  .signoff :global(.signoff__jazpy) {
+    width: clamp(104px, 13vw, 160px); height: auto; flex: none; margin-bottom: clamp(-56px, -4vw, -32px);
+  }
+</style>
