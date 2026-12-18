@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T10:25:24+00:00",
+  "generatedAt": "2026-12-18T12:04:41.236Z",
   "title": "Design System: Arspulse Portfolio",
   "extensions": {
     "colorMeta": {
@@ -17,6 +17,21 @@
           "#799eec",
           "#aec5f4",
           "#ecf0f8"
+        ]
+      },
+      "logo-navy": {
+        "role": "neutral",
+        "displayName": "Logo Navy",
+        "canonical": "#042453",
+        "tonalRamp": [
+          "#000923",
+          "#042453",
+          "#274572",
+          "#4a6793",
+          "#6f8ab4",
+          "#96b0d6",
+          "#bbd3f6",
+          "#e5effe"
         ]
       },
       "navy-deep": {
@@ -62,6 +77,21 @@
           "#7fa6e6",
           "#b2caf0",
           "#edf1f7"
+        ]
+      },
+      "screen-light": {
+        "role": "secondary",
+        "displayName": "Screen Light",
+        "canonical": "#2a5bb8",
+        "tonalRamp": [
+          "#000728",
+          "#001f61",
+          "#123e91",
+          "#3061bd",
+          "#5887de",
+          "#81adfe",
+          "#b9d2ff",
+          "#e6effe"
         ]
       },
       "fox-yellow": {
@@ -143,46 +173,93 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The page H1 only."
+        "purpose": "The opening H1 only; capped at 11vw, clamp(3rem, 0.6rem + 3.4vw, 4.5rem) from 1100px."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section H2s and the sign-off line."
+        "purpose": "Section H2s and the sign-off line; capped at 10vw."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The live screen's count-up number, in Fox Yellow."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Hit view counts, episode numbers, the selected series name."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Service names, option labels, hit numbers."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Running text and the work index."
+        "purpose": "Service names; contact links at this size in Schibsted 600."
       },
       "lead": {
         "displayName": "Lead",
-        "purpose": "Section intros in Text Soft."
+        "purpose": "Section intros and the opening context line, in Text Soft."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; the work index at 0.9375rem."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Meta lines in Text Quiet."
+        "purpose": "Meta lines and units, in Text Quiet."
+      },
+      "pill": {
+        "displayName": "Pill",
+        "purpose": "Series pills on screens and stage cards."
       }
     },
     "shadows": [
       {
+        "name": "bezel",
+        "value": "inset 0 1px 0 rgb(240 248 255 / 0.22), 0 0 0 1px rgb(240 248 255 / 0.12), 0 18px 36px -14px rgb(0 0 0 / 0.7)",
+        "purpose": "Every wall screen and stage card: rim light on top, dark drop below."
+      },
+      {
+        "name": "bezel-live",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 2px #fdbf30, 0 28px 56px -18px rgb(0 0 0 / 0.8)",
+        "purpose": "The one live screen, the selected stage card, the top hit's thumbnail."
+      },
+      {
+        "name": "screen-hover",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1px rgb(240 248 255 / 0.4), 0 26px 48px -16px rgb(0 0 0 / 0.8)",
+        "purpose": "Wall screen hover, with scale(1.03), hover-capable devices only."
+      },
+      {
+        "name": "glass-sheet",
+        "value": "inset 0 1px 0 rgb(255 255 255 / calc(k * 0.35)), 0 0 0 1px rgb(240 248 255 / calc(k * 0.3)), 0 28px 44px -20px rgb(0 0 0 / calc(k * 0.65)); background rgb(27 68 135 / calc(k * 0.22))",
+        "purpose": "Exploded template layers; k = 1 - t, so it all disappears when the post is whole."
+      },
+      {
         "name": "hairline",
         "value": "0 0 0 1px rgb(240 248 255 / 0.1)",
-        "purpose": "Ring around prints and frames."
+        "purpose": "Prints and thumbnails outside the screen world."
       },
       {
         "name": "hairline-strong",
         "value": "0 0 0 1px rgb(240 248 255 / 0.18)",
-        "purpose": "Print ring on hover."
+        "purpose": "Crop zoom and frame, partner logos."
+      },
+      {
+        "name": "foreground-drop",
+        "value": "blur(1.2px) drop-shadow(0 30px 40px rgb(0 0 0 / 0.55))",
+        "purpose": "Jazpy in front of the wall (filter). Phones: drop-shadow(0 16px 24px rgb(0 0 0 / 0.55)), no blur."
+      },
+      {
+        "name": "text-on-photo",
+        "value": "0 2px 14px rgb(0 0 0 / 0.65)",
+        "purpose": "The live figure only (text-shadow)."
+      },
+      {
+        "name": "nav-glass",
+        "value": "background rgb(6 18 43 / 0.82); backdrop-filter saturate(140%) blur(14px)",
+        "purpose": "Sticky nav; solid Ink under prefers-reduced-transparency: reduce."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Enters, swaps, the crop pan."
+        "purpose": "Enters, swaps, the crop pan, screen power-on, pointer parallax."
       },
       {
         "name": "ease-draw",
@@ -190,24 +267,69 @@
         "purpose": "The heartbeat line draw."
       },
       {
+        "name": "ease-cine",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Jazpy's entrance and the series ring turning."
+      },
+      {
         "name": "t-press",
         "value": "100ms",
-        "purpose": "Button press scale 0.97."
+        "purpose": "Button press, scale 0.97."
       },
       {
         "name": "t-hover",
         "value": "150ms",
-        "purpose": "Hover colour changes."
+        "purpose": "Hover colour and border changes."
       },
       {
         "name": "t-swap",
         "value": "240ms",
-        "purpose": "State swaps."
+        "purpose": "State swaps, series note cross-fade, screen hover scale."
       },
       {
         "name": "t-enter",
         "value": "400ms",
-        "purpose": "Opening rise and settle, crop pan."
+        "purpose": "Title rise, crop pan."
+      },
+      {
+        "name": "t-cine",
+        "value": "700ms",
+        "purpose": "Jazpy entrance, ring rotation by 360deg/11 per series."
+      },
+      {
+        "name": "power-on",
+        "value": "900ms ease-out, delay 120ms + 160ms x column distance from centre + 90ms x row; white flash 700ms from 0.75 opacity",
+        "purpose": "Wall screens switch on once, centre outward."
+      },
+      {
+        "name": "heartbeat-draw",
+        "value": "1100ms ease-draw, delay 500ms; clip-path inset(0 100% 0 0) to inset(0)",
+        "purpose": "Opening line; the sign-off line draws on a view timeline instead."
+      },
+      {
+        "name": "count-up",
+        "value": "1400ms, cubic ease-out, starts at 60% in view",
+        "purpose": "The 530.9K figure and the hits numbers (public/js/motion.js)."
+      },
+      {
+        "name": "pointer-parallax",
+        "value": "wall +-8px x / +-6px y, Jazpy +-22px x / +-14px y; translate 600ms ease-out",
+        "purpose": "Opening only, fine pointers only."
+      },
+      {
+        "name": "world-drift",
+        "value": "38s and 46s ease-in-out, infinite alternate",
+        "purpose": "The world's light pools; the only loops."
+      },
+      {
+        "name": "world-parallax",
+        "value": "scroll(root): sky -8svh, floor +6svh, hexagons -60 to -140svh with rotation",
+        "purpose": "Multiplane depth behind every section."
+      },
+      {
+        "name": "template-assemble",
+        "value": "view timeline --tpl, contain 0% to contain 80%; --t 0 to 1",
+        "purpose": "Exploded post reassembles; caption 0.25 to 1 opacity over contain 70% to 85%."
       }
     ],
     "breakpoints": [
@@ -220,24 +342,28 @@
         "value": "760px"
       },
       {
+        "name": "hits",
+        "value": "860px"
+      },
+      {
         "name": "nav",
         "value": "880px"
+      },
+      {
+        "name": "footer",
+        "value": "900px"
       },
       {
         "name": "md",
         "value": "960px"
       },
       {
-        "name": "lg",
-        "value": "1024px"
-      },
-      {
-        "name": "episodes",
+        "name": "wall",
         "value": "1100px"
       },
       {
-        "name": "xl",
-        "value": "1280px"
+        "name": "services",
+        "value": "1180px"
       }
     ]
   },
@@ -248,7 +374,7 @@
       "refersTo": "button-primary",
       "description": "The one yellow action per view.",
       "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Ajak kerja sama</a>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;border:1px solid transparent;transition:background-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-primary{background:#fdbf30;color:#06122b}.ds-btn-primary:hover{background:#e9ab1c}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-primary{background:#fdbf30;color:#06122b}.ds-btn-primary:hover{background:#e9ab1c}"
     },
     {
       "name": "Quiet Button",
@@ -256,60 +382,93 @@
       "refersTo": "button-quiet",
       "description": "Secondary action beside the primary.",
       "html": "<a class=\"ds-btn ds-btn-quiet\" href=\"#\">Lihat karya</a>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;transition:background-color 150ms ease,border-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-quiet{color:#f0f8ff;border:1px solid rgb(240 248 255 / 0.18);background:#06122b}.ds-btn-quiet:hover{background:rgb(240 248 255 / 0.06);border-color:rgb(240 248 255 / 0.3)}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:8px;font:600 1rem/1.2 \"Schibsted Grotesk\",system-ui,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-btn-quiet{color:#f0f8ff;border-color:rgb(240 248 255 / 0.18);background:#06122b}.ds-btn-quiet:hover{background:rgb(240 248 255 / 0.06);border-color:rgb(240 248 255 / 0.3)}"
     },
     {
       "name": "Hook Headline",
       "kind": "custom",
       "refersTo": "headline",
-      "description": "White setup, one yellow hook, Poppins 800 caps.",
+      "description": "White setup, one yellow hook, Poppins 800 caps, on a lit ground.",
       "html": "<h2 class=\"ds-hook\">Satu cerita, <em>tiga platform</em></h2>",
-      "css": ".ds-hook{margin:0;font:800 clamp(2.125rem,1.4rem + 3vw,4rem)/1.04 Poppins,system-ui,sans-serif;letter-spacing:-0.01em;text-transform:uppercase;color:#f0f8ff;background:#06122b;padding:16px}.ds-hook em{font-style:normal;color:#fdbf30}"
+      "css": ".ds-hook{margin:0;padding:24px;font:800 clamp(2.125rem,1.4rem + 3vw,4rem)/1.04 Poppins,system-ui,sans-serif;letter-spacing:-0.01em;text-transform:uppercase;color:#f0f8ff;background:radial-gradient(55% 45% at 8% 8%,rgb(42 91 184 / 0.26),transparent 70%),#0a1f4a;}.ds-hook em{font-style:normal;color:#fdbf30}"
     },
     {
-      "name": "Post Print",
+      "name": "Wall Screen",
       "kind": "card",
-      "refersTo": "post-print",
-      "description": "A real post at 4:5, linked to the original.",
-      "html": "<a class=\"ds-print\" href=\"#\"><span class=\"ds-print__art\">4:5 post</span></a>",
-      "css": ".ds-print{display:block;width:160px;border-radius:12px;overflow:hidden;background:#0a1f4a;box-shadow:0 0 0 1px rgb(240 248 255 / 0.1);transition:box-shadow 150ms ease}.ds-print:hover{box-shadow:0 0 0 1px rgb(240 248 255 / 0.18)}.ds-print:focus-visible{outline:2px solid #fdbf30;outline-offset:4px}.ds-print__art{display:grid;place-items:end start;aspect-ratio:4/5;padding:12px;color:#fdbf30;font:800 0.875rem/1.1 Poppins,system-ui,sans-serif;text-transform:uppercase;background:linear-gradient(#1b4487,#10316c)}"
+      "refersTo": "screen",
+      "description": "A real post on a screen: 10px corners, rim light, dark drop shadow, series pill.",
+      "html": "<div class=\"ds-stage\"><a class=\"ds-screen\" href=\"#\"><span class=\"ds-screen__art\">Post</span><span class=\"ds-pill\">Pulse News</span></a></div>",
+      "css": ".ds-stage{padding:32px;background:radial-gradient(55% 45% at 8% 8%,rgb(42 91 184 / 0.26),transparent 70%),#0a1f4a;}.ds-screen{position:relative;display:block;width:200px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0a1f4a;box-shadow:inset 0 1px 0 rgb(240 248 255 / 0.22),0 0 0 1px rgb(240 248 255 / 0.12),0 18px 36px -14px rgb(0 0 0 / 0.7);transition:box-shadow 150ms ease,transform 240ms cubic-bezier(0.16,1,0.3,1)}.ds-screen:hover{box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.35),0 0 0 1px rgb(240 248 255 / 0.4),0 26px 48px -16px rgb(0 0 0 / 0.8);transform:scale(1.03)}.ds-screen:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-screen__art{display:grid;place-items:end start;height:100%;padding:12px;font:800 0.875rem/1.1 Poppins,system-ui,sans-serif;text-transform:uppercase;color:#f0f8ff;background:linear-gradient(180deg,#1b4487 0%,#10316c 60%,#0a1f4a)}.ds-pill{position:absolute;right:10px;top:8px;font:800 0.625rem/1 Poppins,system-ui,sans-serif;letter-spacing:0.02em;text-transform:uppercase;color:#fdbf30;border:1.5px solid #fdbf30;border-radius:99px;padding:4px 8px 3px;background:rgb(6 18 43 / 0.62)}"
+    },
+    {
+      "name": "Live Screen",
+      "kind": "card",
+      "refersTo": "screen",
+      "description": "The one live screen: live bezel with a 2px yellow ring and the yellow count-up figure.",
+      "html": "<div class=\"ds-stage\"><a class=\"ds-live\" href=\"#\"><span class=\"ds-live__photo\"></span><span class=\"ds-pill\">Pulse Cinema</span><span class=\"ds-live__num\"><span class=\"ds-live__fig\">530,9 rb</span><span class=\"ds-live__unit\">views di TikTok</span></span></a></div>",
+      "css": ".ds-stage{padding:32px;background:radial-gradient(55% 45% at 8% 8%,rgb(42 91 184 / 0.26),transparent 70%),#0a1f4a;}.ds-live{position:relative;display:block;width:280px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#0a1f4a;box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.35),0 0 0 2px #fdbf30,0 28px 56px -18px rgb(0 0 0 / 0.8);text-decoration:none}.ds-live:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}.ds-live__photo{position:absolute;inset:0;background:linear-gradient(160deg,#5f88d3,#1b4487);-webkit-mask-image:linear-gradient(#000 42%,transparent 64%);mask-image:linear-gradient(#000 42%,transparent 64%)}.ds-live__num{position:absolute;left:14px;bottom:10px;display:grid}.ds-live__fig{font:800 clamp(2rem,1.2rem + 2.6vw,3.25rem)/1 Poppins,system-ui,sans-serif;color:#fdbf30;font-variant-numeric:lining-nums;text-shadow:0 2px 14px rgb(0 0 0 / 0.65)}.ds-live__unit{font:400 0.875rem/1.55 \"Schibsted Grotesk\",system-ui,sans-serif;color:#f0f8ff}.ds-pill{position:absolute;right:10px;top:8px;font:800 0.625rem/1 Poppins,system-ui,sans-serif;letter-spacing:0.02em;text-transform:uppercase;color:#fdbf30;border:1.5px solid #fdbf30;border-radius:99px;padding:4px 8px 3px;background:rgb(6 18 43 / 0.62)}"
+    },
+    {
+      "name": "Series Rail Option",
+      "kind": "chip",
+      "refersTo": "rail-option",
+      "description": "Native radio as a pill with a Jazpy pose avatar; selected is a yellow fill.",
+      "html": "<div class=\"ds-rail\"><label class=\"ds-rail__opt\"><input type=\"radio\" name=\"ds-rail\" checked><span class=\"ds-rail__dot\"></span><span>Pulse News</span></label><label class=\"ds-rail__opt\"><input type=\"radio\" name=\"ds-rail\"><span class=\"ds-rail__dot\"></span><span>Pulse Game</span></label></div>",
+      "css": ".ds-rail{display:flex;gap:8px;padding:16px;background:#10316c}.ds-rail__opt{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid rgb(240 248 255 / 0.1);color:#b8c6e3;font:700 0.9375rem/1.2 Poppins,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}.ds-rail__opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.ds-rail__dot{width:36px;height:36px;border-radius:50%;flex:none;background:#0a1f4a;box-shadow:inset 0 0 0 1px rgb(240 248 255 / 0.18)}.ds-rail__opt:hover{color:#f0f8ff;background:rgb(240 248 255 / 0.06)}.ds-rail__opt:has(input:checked){color:#06122b;background:#fdbf30;border-color:#fdbf30}.ds-rail__opt:has(input:checked):hover{background:#e9ab1c}.ds-rail__opt:has(input:focus-visible){outline:2px solid #fdbf30;outline-offset:3px}"
     },
     {
       "name": "Option Tile",
       "kind": "chip",
       "refersTo": "option",
       "description": "Native radio as a 48px tile; selected is Pulse Navy with a yellow border.",
-      "html": "<label class=\"ds-opt\"><input type=\"radio\" name=\"ds\" checked><span>TikTok</span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"ds\"><span>YouTube</span></label>",
-      "css": ".ds-opt{position:relative;display:inline-grid;place-items:center;min-height:48px;min-width:104px;padding:10px 12px;border-radius:12px;border:1px solid rgb(240 248 255 / 0.1);color:#f0f8ff;font:700 1rem Poppins,system-ui,sans-serif;background:#0a1f4a;transition:background-color 150ms ease,border-color 150ms ease;cursor:pointer;margin-right:8px}.ds-opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.ds-opt:hover{background:rgb(240 248 255 / 0.06)}.ds-opt:has(input:checked){background:#10316c;border-color:#fdbf30}.ds-opt:has(input:focus-visible){outline:2px solid #fdbf30;outline-offset:3px}"
+      "html": "<div class=\"ds-opts\"><label class=\"ds-opt\"><input type=\"radio\" name=\"ds-opt\" checked><span>TikTok</span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"ds-opt\"><span>YouTube</span></label></div>",
+      "css": ".ds-opts{display:flex;gap:8px;padding:16px;background:#0a1f4a}.ds-opt{position:relative;display:inline-grid;place-items:center;min-height:48px;min-width:104px;padding:10px 12px;border-radius:12px;border:1px solid rgb(240 248 255 / 0.1);color:#f0f8ff;font:700 1rem Poppins,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}.ds-opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.ds-opt:hover{background:rgb(240 248 255 / 0.06)}.ds-opt:has(input:checked){background:#10316c;border-color:#fdbf30}.ds-opt:has(input:focus-visible){outline:2px solid #fdbf30;outline-offset:3px}"
+    },
+    {
+      "name": "Checkbox Row",
+      "kind": "input",
+      "refersTo": "panel",
+      "description": "Shortlist row inside the glass panel; ticked fills yellow and the tick pops in.",
+      "html": "<div class=\"ds-panel\"><label class=\"ds-check\"><input type=\"checkbox\" checked><span class=\"ds-check__box\"><svg viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 8.5l3 3 6-7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span>Liputan event</span></label><label class=\"ds-check\"><input type=\"checkbox\"><span class=\"ds-check__box\"><svg viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 8.5l3 3 6-7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span>Review produk</span></label></div>",
+      "css": ".ds-panel{display:grid;gap:4px;max-width:320px;padding:24px;border-radius:16px;border:1px solid rgb(240 248 255 / 0.18);background:#0d1f45;color:#f0f8ff;font:400 1rem/1.55 \"Schibsted Grotesk\",system-ui,sans-serif}.ds-check{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;margin-inline:-12px;border-radius:8px;cursor:pointer;transition:background-color 150ms ease}.ds-check:hover{background:rgb(240 248 255 / 0.06)}.ds-check input{position:absolute;opacity:0;width:1px;height:1px}.ds-check__box{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid #9fb3d9;display:grid;place-items:center;color:#06122b;transition:background-color 150ms ease,border-color 150ms ease}.ds-check__box svg{width:16px;height:16px;opacity:0;transform:scale(0.9);transition:opacity 150ms ease,transform 200ms cubic-bezier(0.16,1,0.3,1)}.ds-check:has(input:checked) .ds-check__box{background:#fdbf30;border-color:#fdbf30}.ds-check:has(input:checked) .ds-check__box svg{opacity:1;transform:none}.ds-check:has(input:focus-visible){outline:2px solid #fdbf30;outline-offset:2px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "Sticky 60px glass bar: logo circle and wordmark, section links, language switch, compact primary.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav__brand\" href=\"#\"><span class=\"ds-nav__logo\"><svg viewBox=\"0 236 900 394\" fill=\"currentColor\" fill-rule=\"evenodd\" aria-hidden=\"true\"><path d=\"M211.3 620.8C208.8 618.0 208.4 616.8 201.4 586.5C179.1 489.5 176.7 479.6 175.1 477.8C174.7 477.3 172.7 480.2 170.5 484.2C168.4 488.1 165.1 493.1 163.2 495.2L159.8 499.0L79.9 499.0L0.0 499.0L0.0 491.5L0.0 484.0L74.2 484.0C142.9 484.0 148.8 483.9 152.0 482.2C154.9 480.8 156.6 478.5 161.7 468.5C171.0 450.6 177.8 445.9 183.5 453.4C186.4 457.2 189.8 470.3 205.1 537.0C210.2 559.4 212.4 566.0 214.0 564.4C214.5 563.9 215.6 555.6 216.5 546.0C217.4 536.4 219.2 516.8 220.5 502.5C223.5 470.4 228.1 421.8 232.0 379.5C233.7 361.9 236.1 335.8 237.5 321.5C238.9 307.2 240.9 286.0 242.0 274.4C243.1 262.8 244.4 252.1 244.9 250.7C248.1 242.4 257.1 241.7 259.3 249.5C259.7 250.6 261.1 260.5 262.5 271.5C266.3 301.2 269.7 327.2 272.4 348.0C275.6 371.8 281.5 416.5 284.5 439.5C291.8 495.3 293.1 504.4 293.6 505.2C294.5 506.7 297.8 501.2 311.1 476.4C335.8 430.1 339.0 425.0 343.9 425.0C349.0 425.0 355.6 439.8 364.0 470.4C366.6 479.6 367.5 481.5 370.7 482.9C372.3 483.7 391.8 484.0 430.6 484.0C484.9 484.0 488.1 483.9 487.6 482.2C486.0 476.8 483.8 461.9 482.8 449.3C480.9 426.3 483.7 402.7 490.6 381.5C493.7 372.2 501.4 356.3 506.1 349.3L509.4 344.5L504.4 348.7C499.4 352.9 493.1 359.3 487.1 366.5L483.8 370.5L484.5 367.0C487.2 353.8 495.9 337.9 507.0 325.7C512.4 319.7 526.3 308.8 531.5 306.3C534.5 304.9 534.5 304.7 534.5 297.2C534.6 293.0 535.0 283.0 535.4 275.0C535.9 265.8 535.8 258.9 535.2 256.2C534.2 252.1 534.3 252.0 536.3 252.6C551.4 257.2 569.3 271.9 577.1 286.0L580.7 292.5L589.6 292.2C600.8 291.7 620.8 294.3 632.5 297.6C643.2 300.7 655.5 306.2 663.6 311.7C669.7 315.9 678.8 324.8 680.9 328.7C681.9 330.7 681.7 331.1 678.0 333.0C675.8 334.1 674.2 335.5 674.5 335.9C675.5 337.7 692.5 343.1 704.7 345.6C722.0 349.1 744.0 349.0 753.2 345.5C755.8 344.5 756.3 347.0 755.0 353.6C754.0 358.1 752.9 360.3 749.2 364.2C743.5 370.4 737.5 373.2 712.9 381.3C691.4 388.4 683.9 391.9 670.5 400.7C655.4 410.7 644.5 424.0 642.1 435.1C640.4 443.1 640.8 454.9 642.9 459.6C648.5 472.0 660.7 478.2 679.3 478.1C698.2 478.0 714.1 471.5 749.0 449.5C788.3 424.8 806.7 417.7 832.0 417.7C852.6 417.6 866.2 423.1 880.0 436.9C894.5 451.4 900.0 465.2 900.0 487.2L900.0 499.0L630.4 499.0L360.8 499.0L358.1 496.2C356.4 494.5 354.5 490.7 353.1 486.0C351.9 481.9 349.0 472.5 346.7 465.1L342.6 451.8L340.5 454.4C338.7 456.6 328.5 475.2 312.7 505.0C297.8 533.0 295.6 536.0 289.6 536.0C287.7 536.0 285.6 535.2 284.7 534.2C282.0 531.1 281.9 530.7 274.5 473.5C270.2 440.4 265.7 406.4 262.5 382.5C261.1 372.6 259.3 359.1 258.5 352.5C256.0 333.4 254.9 328.0 253.5 328.0C251.7 328.0 251.3 330.3 249.5 349.0C248.7 358.1 247.5 370.2 247.0 376.0C246.4 381.8 244.6 401.1 243.0 419.0C241.3 436.9 238.6 465.4 237.0 482.5C235.4 499.6 233.2 524.1 232.0 537.0C225.2 611.5 224.3 619.4 221.9 621.2C218.9 623.7 213.8 623.5 211.3 620.8ZM596.0 478.1C596.0 458.4 606.3 436.6 624.0 419.0C642.7 400.3 671.7 385.3 708.5 375.5C720.0 372.4 724.6 370.7 718.8 371.5C714.8 372.1 690.5 370.6 678.0 369.0C632.0 363.0 598.6 368.4 578.2 385.0C574.7 387.9 572.1 390.4 572.3 390.7C572.6 390.9 576.5 390.0 581.0 388.6C585.5 387.1 593.5 385.3 598.8 384.5C607.9 383.2 611.5 383.2 607.4 384.6C602.3 386.3 590.8 391.9 585.0 395.4C563.3 408.4 544.1 429.8 531.7 454.5C527.8 462.4 521.0 480.1 521.0 482.5C521.0 483.8 525.4 484.0 558.5 484.0L596.0 484.0L596.0 478.1ZM594.5 289.3L583.4 288.9L581.5 285.2C580.4 283.2 578.1 279.7 576.3 277.4L573.1 273.1L575.0 263.8C576.1 258.7 577.0 252.1 577.0 249.3L577.0 244.0L582.2 247.2C594.2 254.4 607.6 270.5 613.9 285.2L615.9 290.0L610.7 289.8C607.8 289.7 600.5 289.4 594.5 289.3Z\"/></svg></span><span class=\"ds-nav__word\">Arspulse</span></a><nav class=\"ds-nav__links\"><a href=\"#\">Gaya</a><a href=\"#\">Karya</a><a href=\"#\">Seri</a></nav><a class=\"ds-nav__link\" href=\"#\">EN</a><a class=\"ds-nav__cta\" href=\"#\">Ajak kerja sama</a></header>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:16px;height:60px;padding:0 20px;background:rgb(6 18 43 / 0.82);-webkit-backdrop-filter:saturate(140%) blur(14px);backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid rgb(240 248 255 / 0.1);color:#f0f8ff;font:400 1rem/1.55 \"Schibsted Grotesk\",system-ui,sans-serif}.ds-nav__brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}.ds-nav__logo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#04275f,#053878)}.ds-nav__logo svg{width:32px;height:auto;transform:translateY(1px)}.ds-nav__word{font:700 1.1875rem Poppins,system-ui,sans-serif}.ds-nav__links{display:flex;gap:4px;margin-right:auto}.ds-nav__links a,.ds-nav__link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:#b8c6e3;text-decoration:none;font-weight:500;font-size:0.9375rem;transition:color 150ms ease,background-color 150ms ease}.ds-nav__links a:hover,.ds-nav__link:hover{color:#f0f8ff;background:rgb(240 248 255 / 0.06)}.ds-nav__cta{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:8px;background:#fdbf30;color:#06122b;font-weight:600;font-size:0.9375rem;text-decoration:none;white-space:nowrap;transition:background-color 150ms ease,transform 100ms cubic-bezier(0.16,1,0.3,1)}.ds-nav__cta:hover{background:#e9ab1c}.ds-nav__cta:active{transform:scale(0.97)}.ds-nav a:focus-visible{outline:2px solid #fdbf30;outline-offset:3px}"
     },
     {
       "name": "Heartbeat Line",
       "kind": "custom",
       "refersTo": "signature",
-      "description": "Full-width rule that spikes into the logo pulse; draws once in the opening.",
-      "html": "<svg class=\"ds-pulse\" viewBox=\"0 0 400 40\" aria-hidden=\"true\"><path d=\"M0 30H330l6-14 6 22 6-30 6 22H400\" fill=\"none\" stroke=\"#f0f8ff\" stroke-width=\"2\"/></svg>",
-      "css": ".ds-pulse{display:block;width:100%;max-width:400px;background:#06122b}"
+      "description": "A flat line from the left that spikes into the logo pulse and ends in the fox; draws in once.",
+      "html": "<div class=\"ds-pulse\"><div class=\"ds-pulse__line\"><svg viewBox=\"0 236 900 394\" fill=\"currentColor\" fill-rule=\"evenodd\" overflow=\"visible\" aria-hidden=\"true\"><rect x=\"-40000\" y=\"484\" width=\"40001\" height=\"15\"/><path d=\"M211.3 620.8C208.8 618.0 208.4 616.8 201.4 586.5C179.1 489.5 176.7 479.6 175.1 477.8C174.7 477.3 172.7 480.2 170.5 484.2C168.4 488.1 165.1 493.1 163.2 495.2L159.8 499.0L79.9 499.0L0.0 499.0L0.0 491.5L0.0 484.0L74.2 484.0C142.9 484.0 148.8 483.9 152.0 482.2C154.9 480.8 156.6 478.5 161.7 468.5C171.0 450.6 177.8 445.9 183.5 453.4C186.4 457.2 189.8 470.3 205.1 537.0C210.2 559.4 212.4 566.0 214.0 564.4C214.5 563.9 215.6 555.6 216.5 546.0C217.4 536.4 219.2 516.8 220.5 502.5C223.5 470.4 228.1 421.8 232.0 379.5C233.7 361.9 236.1 335.8 237.5 321.5C238.9 307.2 240.9 286.0 242.0 274.4C243.1 262.8 244.4 252.1 244.9 250.7C248.1 242.4 257.1 241.7 259.3 249.5C259.7 250.6 261.1 260.5 262.5 271.5C266.3 301.2 269.7 327.2 272.4 348.0C275.6 371.8 281.5 416.5 284.5 439.5C291.8 495.3 293.1 504.4 293.6 505.2C294.5 506.7 297.8 501.2 311.1 476.4C335.8 430.1 339.0 425.0 343.9 425.0C349.0 425.0 355.6 439.8 364.0 470.4C366.6 479.6 367.5 481.5 370.7 482.9C372.3 483.7 391.8 484.0 430.6 484.0C484.9 484.0 488.1 483.9 487.6 482.2C486.0 476.8 483.8 461.9 482.8 449.3C480.9 426.3 483.7 402.7 490.6 381.5C493.7 372.2 501.4 356.3 506.1 349.3L509.4 344.5L504.4 348.7C499.4 352.9 493.1 359.3 487.1 366.5L483.8 370.5L484.5 367.0C487.2 353.8 495.9 337.9 507.0 325.7C512.4 319.7 526.3 308.8 531.5 306.3C534.5 304.9 534.5 304.7 534.5 297.2C534.6 293.0 535.0 283.0 535.4 275.0C535.9 265.8 535.8 258.9 535.2 256.2C534.2 252.1 534.3 252.0 536.3 252.6C551.4 257.2 569.3 271.9 577.1 286.0L580.7 292.5L589.6 292.2C600.8 291.7 620.8 294.3 632.5 297.6C643.2 300.7 655.5 306.2 663.6 311.7C669.7 315.9 678.8 324.8 680.9 328.7C681.9 330.7 681.7 331.1 678.0 333.0C675.8 334.1 674.2 335.5 674.5 335.9C675.5 337.7 692.5 343.1 704.7 345.6C722.0 349.1 744.0 349.0 753.2 345.5C755.8 344.5 756.3 347.0 755.0 353.6C754.0 358.1 752.9 360.3 749.2 364.2C743.5 370.4 737.5 373.2 712.9 381.3C691.4 388.4 683.9 391.9 670.5 400.7C655.4 410.7 644.5 424.0 642.1 435.1C640.4 443.1 640.8 454.9 642.9 459.6C648.5 472.0 660.7 478.2 679.3 478.1C698.2 478.0 714.1 471.5 749.0 449.5C788.3 424.8 806.7 417.7 832.0 417.7C852.6 417.6 866.2 423.1 880.0 436.9C894.5 451.4 900.0 465.2 900.0 487.2L900.0 499.0L630.4 499.0L360.8 499.0L358.1 496.2C356.4 494.5 354.5 490.7 353.1 486.0C351.9 481.9 349.0 472.5 346.7 465.1L342.6 451.8L340.5 454.4C338.7 456.6 328.5 475.2 312.7 505.0C297.8 533.0 295.6 536.0 289.6 536.0C287.7 536.0 285.6 535.2 284.7 534.2C282.0 531.1 281.9 530.7 274.5 473.5C270.2 440.4 265.7 406.4 262.5 382.5C261.1 372.6 259.3 359.1 258.5 352.5C256.0 333.4 254.9 328.0 253.5 328.0C251.7 328.0 251.3 330.3 249.5 349.0C248.7 358.1 247.5 370.2 247.0 376.0C246.4 381.8 244.6 401.1 243.0 419.0C241.3 436.9 238.6 465.4 237.0 482.5C235.4 499.6 233.2 524.1 232.0 537.0C225.2 611.5 224.3 619.4 221.9 621.2C218.9 623.7 213.8 623.5 211.3 620.8ZM596.0 478.1C596.0 458.4 606.3 436.6 624.0 419.0C642.7 400.3 671.7 385.3 708.5 375.5C720.0 372.4 724.6 370.7 718.8 371.5C714.8 372.1 690.5 370.6 678.0 369.0C632.0 363.0 598.6 368.4 578.2 385.0C574.7 387.9 572.1 390.4 572.3 390.7C572.6 390.9 576.5 390.0 581.0 388.6C585.5 387.1 593.5 385.3 598.8 384.5C607.9 383.2 611.5 383.2 607.4 384.6C602.3 386.3 590.8 391.9 585.0 395.4C563.3 408.4 544.1 429.8 531.7 454.5C527.8 462.4 521.0 480.1 521.0 482.5C521.0 483.8 525.4 484.0 558.5 484.0L596.0 484.0L596.0 478.1ZM594.5 289.3L583.4 288.9L581.5 285.2C580.4 283.2 578.1 279.7 576.3 277.4L573.1 273.1L575.0 263.8C576.1 258.7 577.0 252.1 577.0 249.3L577.0 244.0L582.2 247.2C594.2 254.4 607.6 270.5 613.9 285.2L615.9 290.0L610.7 289.8C607.8 289.7 600.5 289.4 594.5 289.3Z\"/></svg></div></div>",
+      "css": ".ds-pulse{padding:24px;color:#f0f8ff;background:radial-gradient(55% 45% at 8% 8%,rgb(42 91 184 / 0.26),transparent 70%),#0a1f4a;}.ds-pulse__line{display:flex;justify-content:flex-end;overflow:hidden;height:44px}.ds-pulse__line svg{display:block;height:100%;width:auto;flex:none}@media (prefers-reduced-motion: no-preference){.ds-pulse__line{animation:ds-draw 1100ms cubic-bezier(0.45,0,0.2,1) 300ms both}}@keyframes ds-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}"
     }
   ],
   "narrative": {
-    "northStar": "The Contact Sheet",
-    "overview": "The site is a contact sheet of the brand's own posts. Every surface is a ground for the real 4:5 prints, shown as they were published, with nothing redrawn. The page adds only three things the posts don't carry: the order they are read in, the numbers under them, and one heartbeat line that draws once and ends in the logo fox. The headline voice is the posts' own: heavy geometric caps, one phrase in Fox Yellow.\n\nNavy steps from Ink to Pulse Navy to separate sections. Nothing glows, blurs into gradients or floats on shadows. Depth comes from the prints themselves. Jazpy, the fox mascot, appears only where the brand's own artwork puts him: peeking from an edge.\n\nThe North Star name and the colour names are the documenter's proposal from the build. The owner has not confirmed them yet.",
+    "northStar": "The Lit Broadcast",
+    "overview": "The site is Arspulse on air. It opens on a curved wall of screens with every series playing at once. It then takes one post apart to prove the house style, and puts the eleven series on a lit stage. Everything sits inside one world built from the brand's YouTube banner: a blue perspective grid for sky and floor, yellow hexagons on the near planes, and pools of blue light behind the screens. The navy is never flat. Light comes from the screens and from a corner of every section.\n\nThe brand's own posts are still the content. Screens and prints show them as published. The page adds a frame of light around each screen (a rim on top, a real shadow underneath), the series pill the posts already carry, and the yellow live figure. Headlines speak in the posts' voice: heavy Poppins caps with one phrase in Fox Yellow. Jazpy, cut out from the brand's own art, stands big in front of the wall, out of focus like a near plane.\n\nMotion is cinematic and authored. The screens power on from the centre outward once. The heartbeat line draws into the fox. The world's planes move at different speeds as you scroll, Jazpy follows the pointer, and the exploded post reassembles on a scroll timeline. Each of these is an addition: with reduced motion or without scroll timelines, the page is complete and still.\n\nThis replaces v1, \"The Contact Sheet\", a flat system the user rejected as generic. The North Star name and the colour names are the documenter's proposal from the build. The owner has not confirmed them.",
     "keyCharacteristics": [
-      "Real posts at 4:5 with 12px corners are the hero, every time",
-      "Stepped navy grounds (#06122B → #0A1F4A → #10316C), flat",
-      "Fox Yellow only on hook phrases, the primary action and the selection",
+      "Pulse Navy lit from within: translucent section grounds over a fixed multiplane world, each with its own pool of blue light",
+      "Real posts on screens with a rim light and a dark drop shadow; the one live screen gets a 2px Fox Yellow ring",
+      "Fox Yellow only on hook words, the primary action, the live or selected thing and the 530.9K figure",
       "Poppins 800 caps headlines with one yellow hook; Schibsted Grotesk for reading",
-      "One authored motion moment; everything else is state change"
+      "Depth from planes and perspective: a curved wall, an exploded post, a 3D ring, scroll parallax",
+      "Jazpy big, in the foreground, from the brand's own art"
     ],
     "rules": [
       {
-        "name": "The One Accent Rule",
-        "body": "Fox Yellow marks the hook phrase, the primary action, the selection and focus. It never fills a section and never becomes a second gradient.",
+        "name": "The Reserved Yellow Rule",
+        "body": "Fox Yellow means \"this one\": the hook phrase, the primary action, the live or selected thing, and the 530.9K figure. Its only other uses are devices the brand itself draws: the series pill's outline, the bookmark tab, and the banner's hexagons at 16% opacity or less. It never fills a section.",
         "section": "colors"
       },
       {
-        "name": "The Stepped Ground Rule",
-        "body": "Sections change ground by stepping along the navy ramp, never by gradients, glows or images behind text.",
+        "name": "The Lit From Within Rule",
+        "body": "Every section ground is translucent navy over the fixed world, with a radial pool of Screen Light from one corner. Neighbouring sections never share a ground. A flat, opaque, single-colour ground is the rejected v1.",
         "section": "colors"
       },
       {
@@ -321,21 +480,41 @@
         "name": "The Lining Figures Rule",
         "body": "Numbers use lining figures, not tabular. Tabular figures put a gap around the comma in \"530,9 rb\" in these faces.",
         "section": "typography"
+      },
+      {
+        "name": "The Rim Light Rule",
+        "body": "A raised thing gets a 1px rim of light on its top edge and a dark shadow offset downward with negative spread. Never a zero-offset coloured glow: coloured light belongs to the grounds, as pools, not around objects. The only coloured ring is the 2px yellow of the live state, and it has no blur.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Multiplane Rule",
+        "body": "The farther the plane, the less it moves. The grid sky and floor move 6–8svh over the whole page; the hexagons travel 60–140svh and turn as they go. Jazpy moves up to 22px with the pointer while the wall moves 8px. Near things are bigger, softer and faster.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Visible Default Rule",
+        "body": "Every keyframe animation sits inside `@media (prefers-reduced-motion: no-preference)`, and every scroll-driven one also inside `@supports (animation-timeline: …)`. The resting state is the finished page: screens on, line drawn, the post readable while taken apart, the number at its final value.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** show the brand's posts as published, at 4:5 with 12px corners, linked to the original.",
-      "**Do** write every headline as white setup + one yellow hook in Poppins 800 caps.",
-      "**Do** step section grounds along Ink #06122B, Navy Deep #0A1F4A and Pulse Navy #10316C.",
-      "**Do** keep motion to the one opening moment, gated by `prefers-reduced-motion: no-preference`. Use 400ms enters with `cubic-bezier(0.16, 1, 0.3, 1)`.",
+      "**Do** show the brand's posts as published, as links to the originals, with 12px corners on prints and 10px on wall screens.",
+      "**Do** write every headline as a white setup plus one yellow `<em>` hook, in Poppins 800 caps.",
+      "**Do** lay every section on a translucent ground (`.section--ink`, `--deep` or `--navy`) over the fixed world, with neighbours on different grounds.",
+      "**Do** give every screen the bezel (`--bezel`), and only the one live or selected screen the live bezel (`--bezel-live`).",
+      "**Do** gate every keyframe animation with `prefers-reduced-motion: no-preference`, and every scroll-driven one also with `@supports (animation-timeline: …)`, so the page is complete without either.",
+      "**Do** write scroll-driven animations as longhands (`animation-name`, `animation-timing-function`, `animation-fill-mode`, `animation-timeline`, `animation-range`). The minifier folds a timeline into the `animation` shorthand and breaks it.",
+      "**Do** prefix keyframe names with the component (`vw-`, `tpl-`, `world-`, `eq-`).",
+      "**Do** build choices from native radios and checkboxes styled with `:has()`, with an `@supports not selector(:has(*))` fallback that shows the first option.",
       "**Do** keep every claim traceable to a post, a public count or a dated fact."
     ],
     "donts": [
-      "**Don't** add gradients, glows, glass cards or drop shadows. Depth comes from the prints.",
-      "**Don't** use Fox Yellow for fills, backgrounds or more than one phrase per headline.",
-      "**Don't** redraw, crop over or overlay the brand's artwork, including length or view badges on thumbnails.",
-      "**Don't** add inline scripts or styles. The CSP has no 'unsafe-inline'.",
-      "**Don't** add looping, scroll-triggered or hover-lift motion."
+      "**Don't** use zero-offset coloured glows (`box-shadow: 0 0 24px #fdbf30` and the like). Depth comes from a rim light and a dark drop shadow.",
+      "**Don't** use Fox Yellow for fills, section grounds, or more than one phrase per headline.",
+      "**Don't** return to flat, opaque, single-colour grounds or a follower-counter media kit. That is the rejected v1.",
+      "**Don't** put length or view badges on thumbnails. The only overlays on a post are its series pill and, on the live screen, its figure.",
+      "**Don't** add inline `<script>` blocks or `style` attributes. The CSP has no 'unsafe-inline'; scripts are external files, and they set runtime values only through the CSSOM (`element.style`).",
+      "**Don't** add new looping motion. The world's slow light drift is the only loop."
     ]
   }
 }
