@@ -15,7 +15,7 @@ const options = [
   { key: 'youtube', work: byId('yt-doomsday') },
 ] as const;
 ---
-<section class="section section--deep story" aria-labelledby="story-title">
+<section class="section section--navy story" aria-labelledby="story-title">
   <div class="wrap">
     <div class="head">
       <h2 class="hook" id="story-title">{s.h2[0]}<em>{s.h2[1]}</em></h2>
@@ -49,7 +49,7 @@ const options = [
               <span class="stage__platform"><strong>{t.platform[o.key]}</strong> · {s.formats[o.key]}</span>
               <span class="stage__title" lang={lang === 'en' ? 'id' : undefined}>{o.work.title}</span>
               <span class="meta">{o.work.views !== null && <>{formatViews(o.work.views, lang)} views · </>}{formatDate(o.work.date, lang)}</span>
-              <a class="stage__open" href={o.work.url} target="_blank" rel="noopener">{s.open} {t.platform[o.key]}<span class="visually-hidden"> {t.newTab}</span></a>
+              <a class="stage__open more" href={o.work.url} target="_blank" rel="noopener">{s.open} {t.platform[o.key]}<span class="visually-hidden"> {t.newTab}</span></a>
             </figcaption>
           </figure>
         ))}

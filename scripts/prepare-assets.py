@@ -26,11 +26,13 @@ posts = {
     "instagram/demon-slayer-mobile.jpg": "demon-slayer-mobile.jpg",
     "instagram/avengers-rt-scores.jpg": "avengers-rt-scores.jpg",
     "instagram/gta6-35-kejahatan.jpg": "gta6-35-kejahatan.jpg",
+    "tiktok/gta6-cinematic.avif": "gta6-cinematic.jpg",  # 9:16 video covers, 405x720
+    "tiktok/jazpy-petit-planet.avif": "jazpy-petit-planet.jpg",
 }
 for src, name in posts.items():
     im = Image.open(SRC / src)
     if im.width > 1440:
-        im = im.resize((1440, 1800), Image.LANCZOS)
+        im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
     save(im, OUT / "posts" / name)
 
 joe = Image.open(SRC / "tiktok/joe-taslim-530k.jpg")
@@ -90,3 +92,8 @@ d = ImageDraw.Draw(og)
 d.rectangle((0, base + 22, 1200, base + 24), fill=(240, 248, 255))
 og.save("public/og.jpg", quality=86, optimize=True, progressive=True)
 print("wrote public/og.jpg")
+
+# 8. The world behind the page: the YouTube banner's perspective grid, sky (top) and floor (bottom) bands.
+ban = Image.open(SRC / "brand/youtube-banner-full.jpg")  # 2560x1440
+save(ban.crop((0, 0, 2560, 500)), OUT / "world/grid-sky.jpg", q=82)
+save(ban.crop((0, 940, 2560, 1440)), OUT / "world/grid-floor.jpg", q=82)

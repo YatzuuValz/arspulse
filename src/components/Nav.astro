@@ -1,12 +1,13 @@
 ---
 import Mark from './Mark.astro';
+import { url } from '../lib/url';
 import { strings, type Lang } from '../content/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = strings[lang].nav;
-const home = lang === 'id' ? '/' : '/en/';
-const other = lang === 'id' ? '/en/' : '/';
+const home = url(lang === 'id' ? '' : 'en/');
+const other = url(lang === 'id' ? 'en/' : '');
 const otherLang = lang === 'id' ? 'en' : 'id';
 ---
 <a class="skip" href="#isi">{t.skip}</a>
@@ -17,6 +18,7 @@ const otherLang = lang === 'id' ? 'en' : 'id';
       <span class="nav__word">Arspulse</span>
     </a>
     <nav class="nav__links" aria-label={lang === 'id' ? 'Utama' : 'Main'}>
+      <a href="#gaya">{t.style}</a>
       <a href="#karya">{t.work}</a>
       <a href="#seri">{t.series}</a>
       <a href="#kerja-sama">{t.partner}</a>
@@ -58,6 +60,8 @@ const otherLang = lang === 'id' ? 'en' : 'id';
   @media (hover: hover) { .nav__links a:hover, .nav__lang:hover { color: var(--text); background: var(--hover); } }
   .nav__end { display: flex; align-items: center; gap: 8px; }
   .nav__cta { min-height: 40px; padding: 8px 16px; font-size: 0.9375rem; white-space: nowrap; }
+  /* very narrow screens or very large text: let the button wrap instead of pushing the page wider */
+  @media (max-width: 24em) { .nav__cta { white-space: normal; } }
   @media (min-width: 880px) {
     .nav__links { display: flex; }
     .nav__brand { margin-right: 0; }
@@ -65,5 +69,9 @@ const otherLang = lang === 'id' ? 'en' : 'id';
   }
   @media (max-width: 379px) {
     .nav__word { display: none; }
+  }
+  /* the English button is longer: the word goes a little earlier */
+  @media (max-width: 419px) {
+    :global(html[lang='en']) .nav__word { display: none; }
   }
 </style>

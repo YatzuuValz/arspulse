@@ -11,6 +11,8 @@ import squadron42 from '../assets/posts/squadron-42.jpg';
 import metroid from '../assets/posts/metroid-direct.jpg';
 import rtScores from '../assets/posts/avengers-rt-scores.jpg';
 import gta6Crimes from '../assets/posts/gta6-35-kejahatan.jpg';
+import gtaCinematic from '../assets/posts/gta6-cinematic.jpg';
+import jazpyPetit from '../assets/posts/jazpy-petit-planet.jpg';
 
 const yt = import.meta.glob<{ default: ImageMetadata }>('../assets/youtube/*.jpg', { eager: true });
 const thumb = (id: string) => yt[`../assets/youtube/${id}.jpg`].default;
@@ -46,8 +48,8 @@ export const works: Work[] = [
   { id: 'tt-window', platform: 'tiktok', series: 'Pulse News', kind: 'carousel', title: 'Makoto Shinkai comeback, Window Between Us tayang 2027', date: '2026-12-18', views: 34, url: tt('photo/7720551968833408262') },
   { id: 'tt-doomsday', platform: 'tiktok', series: 'Pulse News', kind: 'carousel', title: 'Doomsday jadi film MCU dengan skor terendah', date: '2026-12-18', views: 182, url: tt('photo/7720527834342509830') },
   { id: 'tt-squadron', platform: 'tiktok', series: 'Pulse News', kind: 'carousel', title: '15 tahun nunggu, Squadron 42 akhirnya ada tanggal', date: '2026-12-18', views: 153, url: tt('photo/7720505096555040008') },
-  { id: 'tt-gta-cinematic', platform: 'tiktok', series: 'Pulse Clip', kind: 'video', title: 'Cinematic view GTA 6 bikin speechless', date: '2026-12-18', views: 98, url: tt('video/7720474144709561621') },
-  { id: 'tt-jazpy-petit', platform: 'tiktok', series: 'Pulse Clip', kind: 'video', title: 'Jazpy maskot Arspulse nongol di Petit Planet', date: '2026-12-17', views: 14, url: tt('video/7720290079838620949') },
+  { id: 'tt-gta-cinematic', platform: 'tiktok', series: 'Pulse Clip', kind: 'video', title: 'Cinematic view GTA 6 bikin speechless', date: '2026-12-18', views: 98, url: tt('video/7720474144709561621'), image: gtaCinematic },
+  { id: 'tt-jazpy-petit', platform: 'tiktok', series: 'Pulse Clip', kind: 'video', title: 'Jazpy maskot Arspulse nongol di Petit Planet', date: '2026-12-17', views: 14, url: tt('video/7720290079838620949'), image: jazpyPetit },
   { id: 'tt-gta-boss', platform: 'tiktok', series: 'Pulse Clip', kind: 'video', title: 'Dipanggil bos, kirain misi besar', date: '2026-12-17', views: 13, url: tt('video/7720257548154227989') },
   { id: 'tt-gta-police', platform: 'tiktok', series: 'Pulse News', kind: 'carousel', title: 'Ngerekam polisi di GTA 6 bisa kena bintang', date: '2026-12-17', views: 55, url: tt('photo/7720227351384116498') },
   { id: 'tt-samus', platform: 'tiktok', series: 'Pulse News', kind: 'carousel', title: 'Samus buka tahun 2027', date: '2026-12-17', views: 38, url: tt('photo/7720181179214728466') },

@@ -11,9 +11,9 @@ const h = t.hits;
 const hits = ['tt-joe-taslim', 'tt-avengers-trailer', 'yt-doomsday', 'yt-ps5-30fps', 'yt-one-piece'].map(byId);
 const nf = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-GB');
 ---
-<section class="section section--ink hits" aria-labelledby="hits-title">
+<section class="section section--ink section--floor hits" aria-labelledby="hits-title">
   <div class="wrap">
-    <div class="head">
+    <div class="head head--center">
       <h2 class="hook" id="hits-title">{h.h2[0]}<em>{h.h2[1]}</em></h2>
       <p>{h.body}</p>
     </div>
@@ -25,7 +25,7 @@ const nf = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-GB');
             <span class:list={['hit__thumb', `hit__thumb--${w.platform}`]}>
               <Img src={w.image!} alt="" sizes={w.platform === 'youtube' ? '160px' : '96px'} widths={w.platform === 'youtube' ? [160, 320] : [120, 240]} />
             </span>
-            <span class="hit__num">{formatViews(w.views!, lang)} <span class="hit__unit">{h.views}</span></span>
+            <span class="hit__num"><span data-count={w.views} aria-hidden="true">{formatViews(w.views!, lang)}</span><span class="visually-hidden">{formatViews(w.views!, lang)}</span> <span class="hit__unit">{h.views}</span></span>
             <span class="hit__title"><span lang={lang === 'en' ? 'id' : undefined}>{w.title}</span><span class="visually-hidden"> {t.newTab}</span></span>
             <span class="hit__meta meta">{t.platform[w.platform]} · {formatDate(w.date, lang)}{w.with && <> · {h.with} {w.with}</>}</span>
           </a>
@@ -72,6 +72,8 @@ const nf = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-GB');
     font-size: min(var(--step-3), 9vw);
   }
   .hit--top .hit__num { color: var(--yellow); font-size: min(var(--step-4), 12vw); }
+  /* the biggest post is the lit screen of the list */
+  .hit--top .hit__thumb { box-shadow: var(--bezel-live); }
   .hit--top .hit__unit { display: block; margin-top: 8px; }
   .hit__unit { font-family: var(--font-text); font-weight: 500; font-size: var(--step--1); color: var(--text-3); text-transform: none; }
   .hit__title { grid-area: title; font-weight: 500; color: var(--text-2); }

@@ -1,0 +1,148 @@
+---
+// The house style, proven: the 530.9K post taken apart into its five layers in 3D. Scrolling through the
+// section puts them back together (a scroll timeline drives --t from 0 to 1). Without scroll timelines or
+// with reduced motion the post stays part-way apart, still showing all five layers.
+import { Image } from 'astro:assets';
+import Img from './Img.astro';
+import Mark from './Mark.astro';
+import jazpy from '../assets/jazpy/jazpy-clapper.png';
+import { byId } from '../content/works';
+import { strings, formatViews, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const s = t.template;
+const post = byId('tt-joe-taslim');
+---
+<section class="section section--deep tpl" id="gaya" aria-labelledby="gaya-title">
+  <div class="wrap tpl__in">
+    <div class="tpl__copy">
+      <h2 class="hook" id="gaya-title">{s.h2[0]}<em>{s.h2[1]}</em></h2>
+      <p class="tpl__body">{s.body}</p>
+      <ol class="tpl__layers" role="list">
+        {s.layers.map((name, i) => (
+          <li><span class="tpl__no" aria-hidden="true">{i + 1}</span><span class="visually-hidden">{s.label} {i + 1}: </span>{name}</li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="tpl__track">
+      <figure class="tpl__stage">
+        <div class="tpl__frame">
+          <div class="tpl__post" aria-hidden="true">
+            <div class="pl pl--photo"><Img src={post.image!} alt="" sizes="(min-width: 960px) 460px, 80vw" widths={[480, 720, 960]} /><span class="pl__no">1</span></div>
+            <div class="pl pl--navy"><span class="pl__no">2</span></div>
+            <div class="pl pl--type" lang="id">
+              <span class="pl__pill">Pulse Cinema</span>
+              <span class="pl__hl">Marvel incar <em>Joe Taslim perankan Mister Negative</em> di Spiderman 5!</span>
+              <span class="pl__foot">arspulse_id &nbsp;|&nbsp; Arspulse Indonesia</span>
+              <span class="pl__no">3</span>
+            </div>
+            <div class="pl pl--tab"><span class="pl__tab"><Mark /></span><span class="pl__no">4</span></div>
+            <div class="pl pl--jazpy"><Image src={jazpy} alt="" width={258} height={340} class="pl__jazpy" loading="lazy" /><span class="pl__no">5</span></div>
+          </div>
+        </div>
+        <figcaption class="tpl__cap">
+          <a href={post.url} target="_blank" rel="noopener">
+            <strong>{formatViews(post.views!, lang)} views</strong> · {t.platform[post.platform]}<span class="visually-hidden">: <span lang="id">{post.title}</span>, {t.newTab}</span>
+          </a>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --t: 0 = the five layers apart as sheets in an exploded view, 1 = the finished post, flat */
+  .tpl { --t: 0; --rx: -52deg; --rz: -30deg; }
+  .tpl__in { display: grid; gap: 40px; }
+  .tpl__body { color: var(--text-2); font-size: var(--step-1); max-width: 46ch; margin-top: 20px; }
+  .tpl__layers { list-style: none; padding: 0; margin-top: 28px; display: grid; gap: 10px; }
+  .tpl__layers li { display: flex; align-items: center; gap: 14px; font-weight: 600; }
+  .tpl__no, .pl__no {
+    flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--yellow); color: var(--ink); font: 800 0.8125rem/1 var(--font-display);
+  }
+
+  /* ---------- the post, in planes ---------- */
+  .tpl__stage { display: grid; justify-items: center; gap: 16px; }
+  /* cqw here = 1% of the post's width */
+  .tpl__frame { width: min(100%, 460px); container-type: inline-size; perspective: 1800px; padding: 22% 14% 16%; }
+  .tpl__post {
+    --k: calc(1 - var(--t));
+    position: relative; aspect-ratio: 4 / 5; transform-style: preserve-3d;
+    transform: scale3d(calc(1 - var(--k) * 0.2), calc(1 - var(--k) * 0.2), 1) rotateX(calc(var(--k) * var(--rx))) rotateZ(calc(var(--k) * var(--rz)));
+  }
+  .pl {
+    position: absolute; inset: 0; border-radius: 3cqw;
+    transform: translateZ(calc(var(--z) * (var(--k) * 40cqw + 0.2px))); transform-style: preserve-3d;
+    /* apart, each layer is a sheet of glass-navy with a rim of light; together, all of it disappears */
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(var(--k) * 0.35)),
+      0 0 0 1px rgb(240 248 255 / calc(var(--k) * 0.3)),
+      0 28px 44px -20px rgb(0 0 0 / calc(var(--k) * 0.65));
+    background-color: rgb(27 68 135 / calc(var(--k) * 0.22));
+  }
+  /* the numbers turn to face you while the sheets are tilted */
+  .pl__no { position: absolute; left: -14px; top: -14px; opacity: calc(1 - var(--t) * 1.8); transform: rotateZ(calc(var(--k) * var(--rz) * -1)) rotateX(calc(var(--k) * var(--rx) * -1)); }
+  .pl--photo { --z: -2; overflow: visible; }
+  .pl--photo :global(picture) { display: block; height: 100%; border-radius: inherit; overflow: hidden; }
+  .pl--photo :global(img) {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    /* fades into the navy, and leaves a hole where the post's own tab is, since the tab is layer 4 */
+    mask-image: linear-gradient(#000 42%, transparent 62%), linear-gradient(#000, #000);
+    mask-size: 100% 100%, 9.5% 11%; mask-position: 0 0, 6.1% 0; mask-repeat: no-repeat; mask-composite: subtract;
+  }
+  .pl--navy {
+    --z: -1;
+    background-image: linear-gradient(180deg, rgb(12 39 84 / 0) 30%, #0c2754 60%, #11316a 76%);
+  }
+  .pl--type { --z: 0; color: #fff; }
+  .pl__pill {
+    position: absolute; left: 10%; top: 62.2%;
+    font: 800 2cqw/1 var(--font-display); text-transform: uppercase; color: var(--yellow);
+    border: 0.35cqw solid var(--yellow); border-radius: 99px; padding: 0.55cqw 1.4cqw 0.45cqw;
+  }
+  .pl__hl {
+    position: absolute; left: 10%; right: 18%; top: 65.6%;
+    font: 800 6.35cqw/1.2 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em;
+    text-shadow: 0 0.3cqw 0.8cqw rgb(0 0 0 / 0.35);
+  }
+  .pl__hl em { font-style: normal; color: var(--yellow); }
+  .pl__foot { position: absolute; left: 11%; top: 90.6%; font: 700 1.6cqw/1 var(--font-display); color: #dfe8f7; }
+  .pl--tab { --z: 1; }
+  .pl__tab {
+    position: absolute; left: 6%; top: 0; width: 8.5%; height: 10.5%;
+    border-radius: 0 0 4.25cqw 4.25cqw; background: var(--yellow);
+    display: grid; place-items: end center; padding-bottom: 1.4cqw; color: var(--navy);
+    box-shadow: 0 1cqw 2cqw rgb(0 0 0 / 0.3);
+  }
+  .pl__tab :global(svg) { width: 72%; height: auto; }
+  .pl--tab .pl__no { left: auto; right: -14px; }
+  .pl--jazpy { --z: 2; }
+  .pl--jazpy :global(.pl__jazpy) { position: absolute; right: 3.5%; bottom: 9%; width: calc(12% + var(--k) * 26%); height: auto; }
+
+  .tpl__cap a { color: var(--text-2); text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+  .tpl__cap strong { color: var(--yellow); font-weight: 700; margin-right: 6px; }
+  @media (hover: hover) { .tpl__cap a:hover { color: var(--text); } }
+
+  @media (min-width: 960px) {
+    .tpl__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 48px; }
+    .tpl__copy { position: sticky; top: calc(var(--nav-h) + 14svh); }
+  }
+
+  /* ---------- scroll puts the post back together ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tpl__track { height: 160svh; view-timeline: --tpl block; }
+      .tpl__stage { position: sticky; top: calc(var(--nav-h) + 4svh); }
+      .tpl__post { animation-name: tpl-assemble; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tpl; animation-range: contain 0% contain 80%; }
+      .tpl__cap { animation-name: tpl-show; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tpl; animation-range: contain 70% contain 85%; }
+      @media (min-width: 960px) { .tpl__track { height: 180svh; } }
+    }
+  }
+  .tpl__cap:focus-within { animation: none; }
+  @keyframes tpl-assemble { from { --t: 0; } to { --t: 1; } }
+  @keyframes tpl-show { from { opacity: 0.25; } to { opacity: 1; } }
+</style>

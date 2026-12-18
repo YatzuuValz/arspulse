@@ -1,5 +1,8 @@
 @layer reset, tokens, base, layout, components;
 
+/* Scroll progress of the template section, 0 = taken apart, 1 = one post (animated by a scroll timeline) */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 0; }
+
 /* Poppins: the heavy geometric caps of the brand's own post headlines */
 @font-face {
   font-family: "Poppins";
@@ -92,6 +95,14 @@
     --t-swap: 240ms;
     --t-enter: 400ms;
     --hover: rgb(240 248 255 / 0.06);
+
+    /* light: the world is lit from within, never flat */
+    --glow: #2a5bb8;
+    /* screens: a rim of light on top, a real shadow under, never a coloured halo */
+    --bezel: inset 0 1px 0 rgb(240 248 255 / 0.22), 0 0 0 1px rgb(240 248 255 / 0.12), 0 18px 36px -14px rgb(0 0 0 / 0.7);
+    --bezel-live: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 2px var(--yellow), 0 28px 56px -18px rgb(0 0 0 / 0.8);
+    --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+    --t-cine: 700ms;
   }
 }
 
@@ -136,16 +147,45 @@
 @layer layout {
   .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad-x); }
   .section { padding-block: var(--section-y); }
-  .section--ink { background: var(--ink); }
-  .section--deep { background: var(--navy-900); }
-  .section--navy { background: var(--navy); }
+  /* Section grounds are tinted glass over the world layer, each with its own pool of light */
+  .section { position: relative; }
+  .section--ink {
+    background: radial-gradient(50% 40% at 88% 0%, rgb(42 91 184 / 0.22), transparent 70%), rgb(4 36 83 / 0.86);
+  }
+  .section--deep {
+    background: radial-gradient(55% 45% at 8% 8%, rgb(42 91 184 / 0.26), transparent 70%), rgb(10 31 74 / 0.76);
+  }
+  .section--navy {
+    background:
+      radial-gradient(50% 45% at 92% 100%, rgb(253 191 48 / 0.08), transparent 70%),
+      radial-gradient(60% 55% at 18% 0%, rgb(60 120 255 / 0.24), transparent 70%),
+      rgb(16 49 108 / 0.74);
+  }
+
+  /* World moments: the banner's grid floor or grid sky showing through a section */
+  .section--floor, .section--sky { overflow: clip; }
+  .section--floor::before, .section--sky::before {
+    content: ""; position: absolute; inset-inline: 0; pointer-events: none; opacity: 0.55;
+    background-size: cover; background-repeat: no-repeat;
+  }
+  .section--floor::before {
+    bottom: 0; height: min(70%, 560px); background-image: url("/img/world/grid-floor.jpg"); background-position: 50% 100%;
+    mask-image: linear-gradient(transparent, #000 75%);
+  }
+  .section--sky::before {
+    top: 0; height: min(60%, 480px); background-image: url("/img/world/grid-sky.jpg"); background-position: 50% 0;
+    mask-image: linear-gradient(#000 25%, transparent);
+  }
+  .section--floor > .wrap, .section--sky > .wrap { position: relative; }
 
   /* Section heads: heading left, one short paragraph right on wide screens */
   .head { display: grid; gap: 20px; margin-bottom: clamp(40px, 5vw, 72px); }
   .head > p { color: var(--text-2); max-width: 52ch; font-size: var(--step-1); }
   @media (min-width: 960px) {
     .head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 48px; }
+    .head--center { grid-template-columns: none; justify-items: center; text-align: center; }
   }
+  .head--center { justify-items: center; text-align: center; }
 }
 
 @layer components {
@@ -176,6 +216,11 @@
   .btn svg { width: 18px; height: 18px; flex: none; }
 
   .meta { color: var(--text-3); font-size: var(--step--1); }
+
+  /* learn-more links: the arrow leans forward on hover */
+  .more { text-decoration: none; }
+  .more::after { content: "\00a0→" / ""; display: inline-block; transition: translate var(--t-hover) var(--ease-out); }
+  @media (hover: hover) { .more:hover { color: var(--text); } .more:hover::after { translate: 4px 0; } }
   .num { font-variant-numeric: lining-nums; }
 
   /* A post print: the brand's own 4:5 artwork, shown as it is */

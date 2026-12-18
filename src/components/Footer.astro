@@ -1,11 +1,12 @@
 ---
 import Mark from './Mark.astro';
+import { url } from '../lib/url';
 import { strings, channels, type Lang } from '../content/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = strings[lang];
-const other = lang === 'id' ? '/en/' : '/';
+const other = url(lang === 'id' ? 'en/' : '');
 const otherLang = lang === 'id' ? 'en' : 'id';
 ---
 <footer class="foot">

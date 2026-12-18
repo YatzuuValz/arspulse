@@ -1,0 +1,70 @@
+---
+// The world behind every section: the YouTube banner's perspective grid (sky and floor), two pools of
+// light and three yellow hexagons, each on its own plane. Scrolling moves the planes at different speeds.
+import Img from './Img.astro';
+import sky from '../assets/world/grid-sky.jpg';
+import floor from '../assets/world/grid-floor.jpg';
+---
+<div class="world" aria-hidden="true">
+  <Img src={sky} alt="" sizes="100vw" widths={[960, 1440, 1920, 2560]} eager class="world__sky" />
+  <Img src={floor} alt="" sizes="100vw" widths={[960, 1440, 1920, 2560]} class="world__floor" />
+  <span class="world__glow world__glow--blue"></span>
+  <span class="world__glow world__glow--warm"></span>
+  {[1, 2, 3].map((n) => (
+    <svg class={`world__hex world__hex--${n}`} viewBox="0 0 100 115"><polygon points="50,3 97,30 97,85 50,112 3,85 3,30" /></svg>
+  ))}
+</div>
+
+<style>
+  .world { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .world :global(.world__sky), .world :global(.world__floor) {
+    position: absolute; left: 0; width: 100%; object-fit: cover;
+  }
+  .world :global(.world__sky) {
+    top: 0; height: 44svh; opacity: 0.5;
+    -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent);
+  }
+  .world :global(.world__floor) {
+    bottom: 0; height: 46svh; opacity: 0.42; object-position: 50% 100%;
+    -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%);
+  }
+
+  .world__glow { position: absolute; border-radius: 50%; }
+  .world__glow--blue {
+    width: 90vmax; height: 90vmax; left: 30%; top: -30vmax;
+    background: radial-gradient(closest-side, rgb(42 91 184 / 0.5), rgb(27 68 135 / 0.18) 55%, transparent);
+  }
+  .world__glow--warm {
+    width: 50vmax; height: 50vmax; left: -18vmax; bottom: -22vmax;
+    background: radial-gradient(closest-side, rgb(253 191 48 / 0.1), transparent);
+  }
+
+  .world__hex { position: absolute; fill: none; stroke: var(--yellow); stroke-width: 1.6; opacity: 0.16; }
+  .world__hex--1 { width: clamp(120px, 14vw, 220px); right: 6vw; top: 22svh; }
+  .world__hex--2 { width: clamp(80px, 8vw, 130px); left: 4vw; top: 58svh; opacity: 0.12; }
+  .world__hex--3 { width: clamp(160px, 20vw, 300px); right: 28vw; bottom: -8svh; opacity: 0.08; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* organic shimmer: the light drifts very slowly on its own */
+    .world__glow--blue { animation: world-drift 38s ease-in-out infinite alternate; }
+    .world__glow--warm { animation: world-drift 46s ease-in-out -12s infinite alternate-reverse; }
+
+    /* multiplane: far planes barely move, near planes move most */
+    @supports (animation-timeline: scroll()) {
+      .world :global(.world__sky) { animation-name: world-far; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .world :global(.world__floor) { animation-name: world-far-up; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .world__hex--1 { animation-name: world-near; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .world__hex--2 { animation-name: world-mid; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+      .world__hex--3 { animation-name: world-near-up; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes world-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-12vw, 8vh, 0) scale(1.15); }
+  }
+  @keyframes world-far { to { transform: translateY(-8svh); } }
+  @keyframes world-far-up { to { transform: translateY(6svh); } }
+  @keyframes world-mid { to { transform: translateY(-60svh) rotate(30deg); } }
+  @keyframes world-near { to { transform: translateY(-140svh) rotate(-24deg); } }
+  @keyframes world-near-up { to { transform: translateY(-110svh) rotate(18deg); } }
+</style>

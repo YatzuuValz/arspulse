@@ -2,8 +2,10 @@
 // Shortlist + Enquiry: tick formats, the email opens with them written in. No backend.
 // Without JS the email link still works, with the empty template.
 import { Image } from 'astro:assets';
+import Mark from './Mark.astro';
 import jazpy from '../assets/jazpy/jazpy-clapper.png';
 import { strings, contact, type Lang } from '../content/site';
+import { url } from '../lib/url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -52,16 +54,17 @@ const wa = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(e.waText
     </div>
 
     <div class="signoff">
+      <div class="signoff__pulse" aria-hidden="true"><Mark class="signoff__mark" line /></div>
       <p class="signoff__line" lang="en">{e.signoff}</p>
       <Image src={jazpy} alt="" width={129} height={170} class="signoff__jazpy" loading="lazy" />
     </div>
   </div>
 </section>
 
-<script is:inline src="/js/shortlist.js" defer></script>
+<script is:inline src={url('js/shortlist.js')} defer></script>
 
 <style>
-  .enquiry { padding-bottom: 0; overflow: hidden; }
+  .enquiry { padding-bottom: 0; overflow: clip; }
   .enquiry__grid { display: grid; gap: 40px; }
   @media (min-width: 960px) {
     .enquiry__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 64px; align-items: start; }
@@ -95,9 +98,19 @@ const wa = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(e.waText
 
   .signoff {
     grid-column: 1 / -1; position: relative; margin-top: clamp(24px, 4vw, 48px);
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
-    border-top: 1px solid var(--line-strong); padding-top: 32px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px;
   }
+  /* the heartbeat line returns and ends in the fox */
+  .signoff__pulse { flex: 1 0 100%; display: flex; justify-content: flex-end; overflow: hidden; height: clamp(30px, 3vw, 44px); color: var(--text); }
+  .signoff__pulse :global(.signoff__mark) { height: 100%; width: auto; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .signoff__pulse { animation-name: eq-draw; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% cover 360px; }
+    }
+    .check:has(input:checked) .check__box svg { animation: eq-tick 320ms var(--ease-out); }
+  }
+  @keyframes eq-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes eq-tick { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
   .signoff__line {
     font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 0.98;
     font-size: min(var(--step-4), 10vw); color: var(--text); max-width: 16ch; padding-bottom: clamp(40px, 6vw, 72px);
