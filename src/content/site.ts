@@ -36,7 +36,6 @@ const id = {
     h2: ['Kolaborasi ', 'sebelumnya'] as Heading,
     body: 'Brand, event, dan kreator yang pernah tampil bersama Arspulse.',
     highlight: 'Highlight “ft” di Instagram',
-    reel: 'Reel bersama di Instagram',
     watch: 'Tonton di YouTube',
   },
   content: {
@@ -102,7 +101,6 @@ const en: typeof id = {
     h2: ['Previous ', 'collaborations'],
     body: 'Brands, events and creators who have appeared with Arspulse.',
     highlight: 'Instagram “ft” highlight',
-    reel: 'Shared Reel on Instagram',
     watch: 'Watch on YouTube',
   },
   content: {
