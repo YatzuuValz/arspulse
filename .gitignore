@@ -9,3 +9,6 @@ dist/
 .claude/settings.local.json
 .playwright-cli/
 .taste-skill/
+
+# raw art and screenshots from the brand Drive (large; scripts/pixel-assets.py writes the web versions)
+assets-src/drive/

@@ -2,15 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Nav from './Nav.astro';
 import World from './World.astro';
-import VideoWall from './VideoWall.astro';
-import Template from './Template.astro';
-import Stage from './Stage.astro';
-import Sequence from './Sequence.astro';
-import Story from './Story.astro';
-import Crop from './Crop.astro';
-import Hits from './Hits.astro';
-import WorkIndex from './WorkIndex.astro';
-import Partner from './Partner.astro';
+import Opening from './Opening.astro';
+import Insight from './Insight.astro';
+import Collabs from './Collabs.astro';
+import Content from './Content.astro';
 import Enquiry from './Enquiry.astro';
 import Footer from './Footer.astro';
 import type { Lang } from '../content/site';
@@ -22,15 +17,10 @@ const { lang } = Astro.props;
   <World />
   <Nav lang={lang} />
   <main>
-    <VideoWall lang={lang} />
-    <Template lang={lang} />
-    <Crop lang={lang} />
-    <Stage lang={lang} />
-    <Sequence lang={lang} />
-    <Story lang={lang} />
-    <Hits lang={lang} />
-    <WorkIndex lang={lang} />
-    <Partner lang={lang} />
+    <Opening lang={lang} />
+    <Insight lang={lang} />
+    <Collabs lang={lang} />
+    <Content lang={lang} />
     <Enquiry lang={lang} />
   </main>
   <Footer lang={lang} />

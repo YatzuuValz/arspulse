@@ -1,0 +1,57 @@
+---
+// What Arspulse covers (segments, each with the Jazpy that hosts it) and what it can make (formats).
+import { Image } from 'astro:assets';
+import { strings, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = strings[lang].content;
+const art = import.meta.glob<{ default: ImageMetadata }>('../assets/jazpy/*.png', { eager: true });
+const segments = Object.entries(c.segments).map(([pose, s]) => ({ ...s, img: art[`../assets/jazpy/${pose}.png`].default }));
+---
+<section class="section section--navy content" id="konten" data-pose="camera" aria-labelledby="content-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="hook" id="content-title">{c.h2[0]}<em>{c.h2[1]}</em></h2>
+      <p>{c.body}</p>
+    </div>
+
+    <h3 class="visually-hidden">{c.segmentsTitle}</h3>
+    <ul class="segs" role="list">
+      {segments.map((s) => (
+        <li class="seg">
+          <Image class="seg__art" src={s.img} alt="" width={260} densities={[1, 2]} loading="lazy" />
+          <h4 class="seg__name">{s.name}</h4>
+          <p>{s.note}</p>
+          <p class="meta">{s.series}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="formats__title">{c.formatsTitle}</h3>
+    <ul class="formats" role="list">
+      {c.formats.map((f) => (
+        <li><h4 class="formats__name">{f.name}</h4><p>{f.note}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* four hosts sitting on one line */
+  .segs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 0; }
+  @media (min-width: 860px) { .segs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .seg { display: grid; grid-template-rows: auto auto 1fr; gap: 6px; padding-right: 20px; color: var(--text-2); position: relative; }
+  .seg :global(.seg__art) { width: min(78%, 220px); height: auto; aspect-ratio: 7 / 9; object-fit: contain; object-position: 50% 100%; transition: transform 250ms steps(4, end); }
+  @media (hover: hover) { .seg:hover :global(.seg__art) { transform: translateY(-12px); } }
+  .seg__name { position: relative; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 1.4rem + 1.9vw, 3.25rem); line-height: 0.85; color: var(--text); padding-top: 24px; margin-bottom: 4px; }
+  .seg__name::before { content: ""; position: absolute; top: 0; left: 0; right: -20px; height: var(--px); background: var(--white); }
+  .seg .meta { align-self: start; }
+
+  .formats__title { font-family: var(--font-display); font-weight: 400; font-size: var(--pix-3); line-height: 0.9; margin-top: clamp(64px, 8vw, 112px); margin-bottom: 28px; color: var(--yellow); }
+  .formats { display: grid; gap: 28px 32px; }
+  @media (min-width: 560px) { .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .formats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; } }
+  .formats li { color: var(--text-2); max-width: 36ch; }
+  .formats__name { font-family: var(--font-display); font-weight: 400; font-size: var(--pix-2); line-height: 1; color: var(--text); margin-bottom: 6px; }
+</style>

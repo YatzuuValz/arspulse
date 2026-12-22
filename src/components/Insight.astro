@@ -1,0 +1,57 @@
+---
+// The numbers, as TikTok shows them: four analytics screenshots, nothing redrawn.
+import Img from './Img.astro';
+import metrics from '../assets/metrics/tiktok-key-metrics.png';
+import top from '../assets/metrics/tiktok-top-posts.png';
+import viewers from '../assets/metrics/tiktok-viewers.png';
+import followers from '../assets/metrics/tiktok-followers.png';
+import { strings, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang].insight;
+const sizes = '(min-width: 1000px) 30vw, (min-width: 640px) 46vw, 92vw';
+---
+<section class="section section--light insight" id="insight" data-pose="news-mic" aria-labelledby="insight-title">
+  <div class="wrap insight__grid">
+    <div class="insight__col">
+      <div class="insight__head">
+        <h2 class="hook" id="insight-title" lang="en">{t.h2[0]}<em>{t.h2[1]}</em></h2>
+        <p>{t.body}</p>
+      </div>
+      <div class="shot pix"><Img src={metrics} alt={t.shots.metrics} sizes={sizes} /></div>
+    </div>
+    <div class="insight__col insight__col--low">
+      <div class="shot pix"><Img src={top} alt={t.shots.top} sizes={sizes} /></div>
+    </div>
+    <div class="insight__col">
+      <div class="shot pix"><Img src={viewers} alt={t.shots.viewers} sizes={sizes} /></div>
+      <div class="shot pix"><Img src={followers} alt={t.shots.followers} sizes={sizes} /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .insight { padding-block: calc(var(--section-y) * 0.8); }
+  .insight__grid, .insight__col { display: grid; gap: clamp(20px, 2.4vw, 36px); align-content: start; }
+  .insight__head { display: grid; gap: 20px; padding-bottom: 12px; }
+  .insight__head p { color: var(--text-2); font-size: var(--step-1); max-width: 36ch; }
+  .shot { --c: #1e1e1e; background: var(--c); margin: var(--px); }
+  .shot :global(img) { width: 100%; height: auto; }
+  @media (min-width: 640px) { .insight__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) {
+    .insight__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .insight__col--low { align-content: end; }
+  }
+
+  /* each card loads in like an old game screen: ten hard steps, top to bottom, tied to the scroll */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shot {
+        animation-name: insight-load; animation-timing-function: steps(10, end); animation-fill-mode: both;
+        animation-timeline: view(); animation-range: entry 10% entry 90%;
+      }
+    }
+  }
+  @keyframes insight-load { from { clip-path: inset(-4px -4px 100% -4px); } to { clip-path: inset(-4px); } }
+</style>

@@ -16,15 +16,15 @@ npm run preview    # serves dist/ at http://localhost:4321
 | What | Where |
 |---|---|
 | Any text (ID and EN) | `src/content/site.ts` |
-| Email / WhatsApp (currently **placeholders**) | `contact` in `src/content/site.ts` |
-| Follower counts | `channels` in `src/content/site.ts` |
-| Works, views, dates, links | `src/content/works.ts` (update `READ_ON` in `site.ts` together with the numbers) |
-| Which posts sit in the opening strip | `strip` at the top of `src/components/Opening.astro` |
+| Email address | `contact` in `src/content/site.ts` |
+| Formats (page and form use one list) | `content.formats` in `src/content/site.ts` |
+| Metrics screenshots | `src/assets/metrics/`, shown by `src/components/Insight.astro` (update the dates and alt text in `site.ts` too) |
+| Collaborations | `list` at the top of `src/components/Collabs.astro` |
 | Colours, type sizes, spacing | `src/styles/global.css` (`@layer tokens`) |
 
 ### Images
 
-Originals go in `assets-src/`. Then run `python -I scripts/prepare-assets.py`. It writes `src/assets/`, `public/og.jpg` and the icons. Astro makes the AVIF/WebP sizes at build time.
+Originals go in `assets-src/`. `python -I scripts/prepare-assets.py` writes the photos, background and icon. `python -I scripts/pixel-assets.py` writes the pixel material: Jazpy, the wall, the section edge and the trimmed screenshots. It reads the brand Drive files from `assets-src/drive/`, which Git ignores because of their size. Astro makes the AVIF/WebP sizes at build time. `public/og.jpg` is a 1200×630 screenshot of the opening.
 
 `scripts/trace-logo.py` turns the 900 px logo into the SVG mark (`src/assets/mark.svg`). It needs `potracer`, `numpy` and `Pillow`.
 
@@ -42,6 +42,6 @@ npx wrangler deploy
 
 ## Before it goes out
 
-- Replace the placeholder email and WhatsApp number in `src/content/site.ts`.
-- Have the owner confirm the services list (`partner.services`), which is inferred from their content.
-- Refresh the numbers in `works.ts` and `channels`, and update `READ_ON` along with them.
+- Have the owner confirm the formats list (`content.formats`) and the segments, which are inferred from their content.
+- Get real files for past brand work, and Instagram and YouTube analytics. The Drive folders were empty on 22 Dec 2026.
+- `/en/` still works but nothing links to it (the owner asked for the button to go).

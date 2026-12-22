@@ -30,7 +30,7 @@ The link is sent privately in a DM and opened inside Instagram/TikTok/WhatsApp i
 
 ## Capabilities and Constraints
 
-- Static only: enquiry is a pre-filled `mailto:` plus WhatsApp link; no forms backend.
+- Static only: enquiry is a pre-filled `mailto:` with one chosen format; no phone number, no forms backend.
 - Bahasa Indonesia default, English version at `/en/`.
 - Contact details are **placeholders** until the owner sends real ones (`halo@arspulse.example`, `+62 812-0000-0000`). *(Inferred: user asked for "random numbers".)*
 - Services offered to partners are **inferred** from their content, not confirmed by the owner.
@@ -57,7 +57,8 @@ The link is sent privately in a DM and opened inside Instagram/TikTok/WhatsApp i
 - TikTok: 221 followers, 62.5K likes; pinned carousels with 530.9K views (Joe Taslim / Mister Negative) and 193K views (Avengers trailer criticism). Covers only as a low-res capture: `references/tiktok/01-profile-and-grid.jpg`.
 - YouTube: 27 subscribers, 153 videos; top: Doomsday vs Endgame 4.3K, PS5/GTA 6 30 FPS 2.2K, Brewek One Piece OP-17 1.3K (with Falkro), Tekken 6 302 (with Juggy). GTA 6 Indonesia series #1–#5.
 - Instagram: 994 followers.
-- **Absent, do not fabricate:** testimonials, client logos, audience demographics, rate card, press, team photos, brand font files.
+- **Absent, do not fabricate:** testimonials, client logos, audience demographics, press, team photos, brand font files.
+- **Rate card:** not for this site. Nothing from it goes here, wording and pictures included.
 
 ## Product Principles
 

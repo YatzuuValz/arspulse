@@ -1,0 +1,83 @@
+---
+// Who Arspulse has appeared with. A plain list of names; the picture beside it follows the pointer.
+// Source: the Instagram "ft" highlights and the YouTube videos themselves (see BRAND.md).
+import Img from './Img.astro';
+import { Image } from 'astro:assets';
+import japan from '../assets/jazpy/6am-japan.png';
+import china from '../assets/jazpy/6am-china.png';
+import icp from '../assets/covers/ft-icp.jpg';
+import ocx from '../assets/covers/ft-ocx.jpg';
+import juggy from '../assets/youtube/pz6FbvsAl4A.jpg';
+import falkro from '../assets/youtube/Uw0kuOn_SKc.jpg';
+import camera from '../assets/jazpy/camera.png';
+import { url } from '../lib/url';
+import { strings, type Lang } from '../content/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const c = t.collabs;
+const list = [
+  { name: '6AM Japan', note: c.highlight, img: japan, kind: 'art' },
+  { name: '6AM China', note: c.highlight, img: china, kind: 'art' },
+  { name: 'Indonesia Card Party', note: c.highlight, img: icp, kind: 'logo' },
+  { name: 'OCX', note: c.highlight, img: ocx, kind: 'logo' },
+  { name: 'Juggy', note: c.watch, img: juggy, kind: 'video', href: 'https://www.youtube.com/watch?v=pz6FbvsAl4A' },
+  { name: 'Falkro', note: c.watch, img: falkro, kind: 'video', href: 'https://www.youtube.com/watch?v=Uw0kuOn_SKc' },
+  { name: 'raissa', note: c.reel, img: camera, kind: 'art' },
+] as const;
+---
+<section class="section section--ink collabs" id="kolaborasi" data-pose="boxes" aria-labelledby="collabs-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="hook" id="collabs-title">{c.h2[0]}<em>{c.h2[1]}</em></h2>
+      <p>{c.body}</p>
+    </div>
+    <ul class="names" role="list" data-names>
+      {list.map((x, i) => (
+        <li class:list={['who', { 'is-on': i === 0 }]}>
+          <span class:list={['who__pic', 'pix', `who__pic--${x.kind}`]}>
+            {x.kind === 'video'
+              ? <Img src={x.img} alt="" sizes="(min-width: 1000px) 40vw, 96px" widths={[240, 480, 960, 1280]} />
+              : <Image src={x.img} alt="" width={x.kind === 'logo' ? 150 : 480} loading="lazy" />}
+          </span>
+          <span class="who__name">
+            {'href' in x ? <a href={x.href} target="_blank" rel="noopener">{x.name}<span class="visually-hidden"> {t.newTab}</span></a> : x.name}
+          </span>
+          <span class="who__note meta">{x.note}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<script is:inline src={url('js/names.js')} defer></script>
+
+<style>
+  .names { position: relative; display: grid; gap: 4px; }
+  .who { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; align-items: center; padding-block: 8px; }
+  .who__pic { grid-row: 1 / 3; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; --c: var(--blue); background: var(--c); height: 72px; margin: var(--px); }
+  .who__pic :global(img) { width: 100%; height: 100%; }
+  .who__pic--art :global(img) { object-fit: contain; padding: 6px; }
+  .who__pic--video :global(img) { object-fit: cover; }
+  .who__pic--logo :global(img) { border-radius: 50%; width: 64px; height: 64px; }
+  .who__name { font-family: var(--font-display); font-size: var(--pix-3); line-height: 0.85; align-self: end; }
+  .who__name a { text-decoration: none; }
+  .who__note { align-self: start; }
+
+  @media (min-width: 1000px) {
+    .names { min-height: 560px; align-content: center; }
+    .who { grid-template-columns: 20px auto 1fr; justify-content: start; padding-block: 2px; width: 56%; color: var(--text-3); }
+    .who::before { content: ""; width: 20px; height: 20px; background: var(--yellow); visibility: hidden; }
+    .who.is-on { color: var(--text); }
+    .who.is-on::before { visibility: visible; }
+    .who__name { align-self: center; white-space: nowrap; }
+    .who__note { align-self: center; visibility: hidden; }
+    .who.is-on .who__note { visibility: visible; }
+    .who__pic { grid-row: auto; position: absolute; right: 0; top: 0; width: 40%; height: calc(100% - 2 * var(--px)); visibility: hidden; }
+    .who.is-on .who__pic { visibility: visible; }
+    .who__pic--art :global(img) { padding: 40px; }
+    .who__pic--logo :global(img) { width: 220px; height: 220px; }
+    /* the whole thumbnail, never a crop of someone's face */
+    .who__pic--video { height: auto; aspect-ratio: 16 / 9; top: 50%; translate: 0 -50%; }
+  }
+</style>
