@@ -188,7 +188,7 @@ Everything is branded **Pulse + [category]**:
 
 - **Minjas**: the on-camera host/streamer, named in captions (*"Minjas nemu karakter rubah…"*, *"Minjas nekat gacha…"*). ⚠️ Confirm with the owner how they want the host(s) credited.
 - **YouTube collabs:** **Juggy** (Tekken 6, GTA 6 GOTY video), **Falkro** (One Piece OP-17).
-- **Instagram collab:** **raissa** (@raraiss_), shared Reel.
+- **Instagram collab:** **raissa** (@raraiss_), [shared Reel, 16 Dec 2026](https://www.instagram.com/raraiss_/reel/DhBDg3ExsqU/). ⚠️ Her bio says "co-founder @arspulse_id": ask the owner whether she belongs under collaborations.
 
 ## 11. Partners / brand work ("ft" highlights)
 

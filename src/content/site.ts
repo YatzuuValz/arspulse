@@ -20,7 +20,7 @@ const id = {
   opening: {
     h1: ['Berita game & film, ', 'dipandu Jazpy'] as Heading,
     context: 'Arspulse adalah media hiburan Indonesia untuk game, film, teknologi, dan pop culture. Kami hadir setiap hari di Instagram, TikTok, dan YouTube.',
-    bubble: 'Halo, aku Jazpy! Scroll, aku ikut.',
+    bubble: 'Halo, aku Jazpy! Yuk, aku temenin lihat-lihat.',
   },
   insight: {
     h2: ['Our best ', 'insight'] as Heading,
@@ -86,7 +86,7 @@ const en: typeof id = {
   opening: {
     h1: ['Game & film news, ', 'guided by Jazpy'],
     context: 'Arspulse is an Indonesian entertainment media brand covering games, film, tech and pop culture. We post every day on Instagram, TikTok and YouTube.',
-    bubble: 'Hi, I’m Jazpy! Scroll, I’ll follow.',
+    bubble: 'Hi, I’m Jazpy! Let me show you around.',
   },
   insight: {
     h2: ['Our best ', 'insight'],

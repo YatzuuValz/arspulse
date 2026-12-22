@@ -53,5 +53,12 @@ const sizes = '(min-width: 1000px) 30vw, (min-width: 640px) 46vw, 92vw';
       }
     }
   }
+  /* the middle column drifts at its own speed while the page scrolls */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1000px) {
+    @supports (animation-timeline: view()) {
+      .insight__col--low { animation-name: insight-drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    }
+  }
+  @keyframes insight-drift { from { transform: translateY(72px); } to { transform: translateY(-72px); } }
   @keyframes insight-load { from { clip-path: inset(-4px -4px 100% -4px); } to { clip-path: inset(-4px); } }
 </style>

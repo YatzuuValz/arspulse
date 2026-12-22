@@ -134,6 +134,9 @@
     .section > .wrap { padding-right: clamp(var(--pad-x), calc(var(--pad-x) + var(--lane) - max(0px, (100vw - var(--max)) / 2)), calc(var(--pad-x) + var(--lane))); }
   }
   .section { position: relative; padding-block: var(--section-y); }
+  /* pulse.js puts a field of big pixels behind each section's content */
+  .section > .wrap { position: relative; }
+  .field { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
   .section--ink { background: radial-gradient(50% 40% at 88% 0%, rgb(42 91 184 / 0.22), transparent 70%), rgb(4 36 83 / 0.86); }
   .section--navy {
     background:
@@ -157,6 +160,13 @@
   .hook { font-family: var(--font-display); font-weight: 400; line-height: 0.8; font-size: var(--pix-4); }
   .hook em { font-style: normal; color: var(--yellow); }
   .section--light .hook em { color: var(--blue); }
+  /* pulse.js splits headings so the heartbeat can run through the letters; the ones it lifts swap colour */
+  .word { display: inline-block; white-space: nowrap; }
+  .word > span { display: inline-block; }
+  .hook .is-hot { color: var(--yellow); }
+  .hook em .is-hot { color: var(--white); }
+  .section--light .hook .is-hot { color: var(--blue); }
+  .section--light .hook em .is-hot { color: var(--ink); }
 
   /* A pixel frame: four shadows leave the corners open, so nothing is clipped, focus ring included */
   .pix { --c: var(--ink); box-shadow: 0 calc(-1 * var(--px)) var(--c), 0 var(--px) var(--c), calc(-1 * var(--px)) 0 var(--c), var(--px) 0 var(--c); }

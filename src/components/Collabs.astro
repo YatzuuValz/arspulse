@@ -1,15 +1,14 @@
 ---
 // Who Arspulse has appeared with. A plain list of names; the picture beside it follows the pointer.
-// Source: the Instagram "ft" highlights and the YouTube videos themselves (see BRAND.md).
+// Source: the Instagram "ft" highlights, the YouTube video and the shared Reel themselves (see BRAND.md).
 import Img from './Img.astro';
 import { Image } from 'astro:assets';
 import japan from '../assets/jazpy/6am-japan.png';
 import china from '../assets/jazpy/6am-china.png';
 import icp from '../assets/covers/ft-icp.jpg';
 import ocx from '../assets/covers/ft-ocx.jpg';
-import juggy from '../assets/youtube/pz6FbvsAl4A.jpg';
 import falkro from '../assets/youtube/Uw0kuOn_SKc.jpg';
-import camera from '../assets/jazpy/camera.png';
+import raissa from '../assets/covers/raissa-reel.jpg';
 import { url } from '../lib/url';
 import { strings, type Lang } from '../content/site';
 
@@ -22,9 +21,8 @@ const list = [
   { name: '6AM China', note: c.highlight, img: china, kind: 'art' },
   { name: 'Indonesia Card Party', note: c.highlight, img: icp, kind: 'logo' },
   { name: 'OCX', note: c.highlight, img: ocx, kind: 'logo' },
-  { name: 'Juggy', note: c.watch, img: juggy, kind: 'video', href: 'https://www.youtube.com/watch?v=pz6FbvsAl4A' },
   { name: 'Falkro', note: c.watch, img: falkro, kind: 'video', href: 'https://www.youtube.com/watch?v=Uw0kuOn_SKc' },
-  { name: 'raissa', note: c.reel, img: camera, kind: 'art' },
+  { name: 'raissa', note: c.reel, img: raissa, kind: 'reel', href: 'https://www.instagram.com/raraiss_/reel/DhBDg3ExsqU/' },
 ] as const;
 ---
 <section class="section section--ink collabs" id="kolaborasi" data-pose="boxes" aria-labelledby="collabs-title">
@@ -39,7 +37,7 @@ const list = [
           <span class:list={['who__pic', 'pix', `who__pic--${x.kind}`]}>
             {x.kind === 'video'
               ? <Img src={x.img} alt="" sizes="(min-width: 1000px) 40vw, 96px" widths={[240, 480, 960, 1280]} />
-              : <Image src={x.img} alt="" width={x.kind === 'logo' ? 150 : 480} loading="lazy" />}
+              : <Image src={x.img} alt="" width={x.kind === 'logo' ? 150 : Math.min(480, x.img.width)} loading="lazy" />}
           </span>
           <span class="who__name">
             {'href' in x ? <a href={x.href} target="_blank" rel="noopener">{x.name}<span class="visually-hidden"> {t.newTab}</span></a> : x.name}
@@ -58,7 +56,8 @@ const list = [
   .who__pic { grid-row: 1 / 3; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; --c: var(--blue); background: var(--c); height: 72px; margin: var(--px); }
   .who__pic :global(img) { width: 100%; height: 100%; }
   .who__pic--art :global(img) { object-fit: contain; padding: 6px; }
-  .who__pic--video :global(img) { object-fit: cover; }
+  .who__pic--video :global(img), .who__pic--reel :global(img) { object-fit: cover; }
+  .who__pic--reel :global(img) { object-position: 50% 42%; }
   .who__pic--logo :global(img) { border-radius: 50%; width: 64px; height: 64px; }
   .who__name { font-family: var(--font-display); font-size: var(--pix-3); line-height: 0.85; align-self: end; }
   .who__name a { text-decoration: none; }
@@ -85,5 +84,6 @@ const list = [
     .who__pic--logo :global(img) { width: 220px; height: 220px; }
     /* the whole thumbnail, never a crop of someone's face */
     .who__pic--video { height: auto; aspect-ratio: 16 / 9; top: 50%; translate: 0 -50%; }
+    .who__pic--reel { width: auto; aspect-ratio: 9 / 16; }
   }
 </style>

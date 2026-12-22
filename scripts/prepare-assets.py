@@ -15,11 +15,13 @@ def save(im, path, q=90):
     im.convert("RGB").save(path, quality=q, optimize=True, progressive=True)
     print("wrote", path, im.size)
 
-# Collaboration pictures: two "ft" highlight covers and the thumbnails of the two creator videos
+# Collaboration pictures: two "ft" highlight covers, the thumbnail of the creator video, the shared Reel's cover
 for name in ["ft-icp", "ft-ocx"]:
     save(Image.open(SRC / f"highlights/{name}.jpg"), OUT / "covers" / f"{name}.jpg", q=92)
-for vid in ["pz6FbvsAl4A", "Uw0kuOn_SKc"]:  # with Juggy, with Falkro
+for vid in ["Uw0kuOn_SKc"]:  # with Falkro
     save(Image.open(SRC / f"youtube/thumbs/{vid}.jpg"), OUT / "youtube" / f"{vid}.jpg", q=86)
+
+save(Image.open(SRC / "instagram/raissa-reel.jpg"), OUT / "covers/raissa-reel.jpg", q=88)
 
 # Home-screen icon (the vector mark is traced separately by trace-logo.py)
 logo = Image.open(SRC / "brand/logo-youtube-900.jpg")

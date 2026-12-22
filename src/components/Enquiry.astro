@@ -1,6 +1,6 @@
 ---
-// Pick one format; the email opens with it written in. No backend.
-// Without JS the email link still works, with the format left open.
+// Pick one format; Gmail opens with it written in (the phone's own mail app on phones). No backend.
+// Without JS the button is a plain email link, with the format left open.
 import { strings, contact, type Lang } from '../content/site';
 import { url } from '../lib/url';
 
@@ -8,7 +8,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = strings[lang];
 const e = t.enquiry;
-const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(e.subject)}&body=`;
+const subject = encodeURIComponent(e.subject);
+const mailto = `mailto:${contact.email}?subject=${subject}&body=`;
+const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}&su=${subject}&body=`;
 ---
 <section class="section section--ink enquiry" id="kontak" data-pose="keyboard" aria-labelledby="kontak-title">
   <div class="wrap enquiry__grid">
@@ -18,7 +20,7 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(e.subject)}
       <a class="enquiry__email" href={`mailto:${contact.email}`}>{contact.email}</a>
     </div>
 
-    <div class="pick" data-pick data-mailto={mailto} data-mail={e.mail('%FORMAT%')}>
+    <div class="pick" data-pick data-mailto={mailto} data-gmail={gmail} data-mail={e.mail('%FORMAT%')} data-empty={e.empty}>
       <fieldset>
         <legend>{e.legend}</legend>
         {t.content.formats.map((f) => (
@@ -29,7 +31,7 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(e.subject)}
           </label>
         ))}
       </fieldset>
-      <a class="btn btn--primary pix" href={mailto + encodeURIComponent(e.mail(e.empty))} data-send>{e.send}</a>
+      <a class="btn btn--primary pix" href={mailto + encodeURIComponent(e.mail(e.empty))} data-send>{e.send}<span class="visually-hidden" data-newtab hidden> {t.newTab}</span></a>
     </div>
   </div>
 

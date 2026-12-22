@@ -2,6 +2,8 @@
 //  1. Wall: the pointer turns navy pixels back into the colours of real Arspulse posts.
 //  2. Pulse lines: the heartbeat follows the pointer; the line sags under Jazpy and springs when he leaves.
 //  3. Jazpy: hops off the first line, follows the scroll, and lands on the last line.
+//  4. Headings: scrolling runs a heartbeat through the letters; near the pointer they lift.
+//  5. Fields: behind each section, the pointer leaves blue pixels and Jazpy drops yellow crumbs.
 // Nothing here is needed to read or use the page. With reduced motion the lines are drawn once, still.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -176,6 +178,10 @@
     let placed = false;
     let lastScroll = scrollY;
     let hop = 0;
+    let drive = 0; // how fast the page is moving, 0 to 1, eased
+    let leap = 0; // extra height of a jump, in px
+    let leapSpeed = 0;
+    let running = false; // between the two lines, on his own
     jazpy.style.position = 'fixed';
     jazpy.style.left = jazpy.style.top = '0';
     jazpy.style.translate = 'none';
@@ -208,10 +214,19 @@
         r: pointer.on && leave < 0.1 ? clamp((pointer.x - sit.x) / vw, -1, 1) * 9 : 0,
       };
       // small hops while the page moves, like a walk cycle
-      const pace = clamp(Math.abs(top - lastScroll) / (dt * 900));
+      const speed = (top - lastScroll) / dt;
+      const pace = clamp(Math.abs(speed) / 900);
       lastScroll = top;
+      drive = mix(drive, clamp(Math.abs(speed) / 500), 1 - Math.exp(-dt / 0.14));
+      running = leave > 0.6 && land < 0.4;
       hop = mix(hop, pace * leave * (1 - land), 1 - Math.exp(-dt / 0.08));
       goal.y -= Math.abs(Math.sin(top / 46)) * 14 * hop;
+      if (running) goal.r = clamp(speed / 1600, -1, 1) * 10; // leans into the run
+      if (leap > 0 || leapSpeed > 0) {
+        leapSpeed -= 2600 * dt;
+        leap = Math.max(0, leap + leapSpeed * dt);
+        if (leap === 0) leapSpeed = 0;
+      }
 
       const k = placed && leave > 0 ? 1 - Math.exp(-dt / 0.07) : 1;
       const kr = 1 - Math.exp(-dt / 0.12);
@@ -221,9 +236,9 @@
       at.s = mix(at.s, goal.s, k);
       at.r = mix(at.r, goal.r, kr);
       placed = true;
-      jazpy.style.transform = `translate(${(at.x - full / 2).toFixed(1)}px, ${(at.y - full).toFixed(1)}px) rotate(${at.r.toFixed(2)}deg) scale(${at.s.toFixed(3)})`;
+      jazpy.style.transform = `translate(${(at.x - full / 2).toFixed(1)}px, ${(at.y - full - leap).toFixed(1)}px) rotate(${at.r.toFixed(2)}deg) scale(${at.s.toFixed(3)})`;
       bubble.classList.toggle('is-off', leave > 0.02 || drop > 0);
-      return moved > 0.3 || drop > 0 || hop > 0.02;
+      return moved > 0.3 || drop > 0 || hop > 0.02 || drive > 0.02 || leap > 0;
     };
 
     // his pose follows the section in the middle of the screen
@@ -235,6 +250,141 @@
     }, { rootMargin: '-50% 0px -50% 0px' });
     document.querySelectorAll('[data-pose]').forEach((s) => watch.observe(s));
 
+    /* ---------- 4. headings ---------- */
+    class Heading {
+      constructor(el) {
+        this.el = el;
+        const inner = document.createElement('span');
+        const label = document.createElement('span');
+        inner.append(...el.childNodes);
+        label.className = 'visually-hidden';
+        label.textContent = [...inner.childNodes].map((n) => (n.nodeName === 'BR' ? ' ' : n.textContent)).join('');
+        inner.ariaHidden = 'true'; // screen readers get the whole sentence, not single letters
+        const texts = [];
+        for (const w = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT); w.nextNode();) texts.push(w.currentNode);
+        this.letters = [];
+        for (const t of texts) {
+          t.replaceWith(...t.data.split(/(\s+)/).filter(Boolean).map((part) => {
+            if (!part.trim()) return part;
+            const word = document.createElement('span');
+            word.className = 'word';
+            for (const ch of part) {
+              const s = document.createElement('span');
+              s.textContent = ch;
+              word.append(s);
+              this.letters.push({ s, v: 0, row: 0, hot: false });
+            }
+            return word;
+          }));
+        }
+        el.replaceChildren(label, inner);
+        this.resize();
+      }
+      resize() {
+        const o = this.el.getBoundingClientRect();
+        for (const l of this.letters) {
+          const r = l.s.getBoundingClientRect();
+          l.x = r.left - o.left + r.width / 2;
+          l.y = r.top - o.top + r.height / 2 + l.row * CELL;
+        }
+      }
+      step(dt) {
+        const r = this.el.getBoundingClientRect();
+        if (r.top > innerHeight || r.bottom < 0) return false;
+        const n = this.letters.length;
+        // the beat's place in the word follows the scroll, so scrolling back runs it backwards
+        const at = mix(-4, n + 3, clamp((innerHeight * 0.95 - r.top) / (innerHeight * 0.6)));
+        const k = 1 - Math.exp(-dt / 0.05);
+        let busy = false;
+        this.letters.forEach((l, i) => {
+          const u = (i - at) / 3.4;
+          const near = pointer.on ? clamp(1 - Math.hypot(pointer.x - r.left - l.x, pointer.y - r.top - l.y) / 170) : 0;
+          const goal = -beat(u) * 24 * drive + smooth(near) * 20;
+          l.v += (goal - l.v) * k;
+          if (Math.abs(goal - l.v) > 0.3) busy = true;
+          const row = Math.round(l.v / CELL); // whole art pixels only
+          if (row !== l.row) { l.row = row; l.s.style.transform = row ? `translateY(${-row * CELL}px)` : ''; }
+          const hot = row > 2;
+          if (hot !== l.hot) l.s.classList.toggle('is-hot', (l.hot = hot));
+        });
+        return busy;
+      }
+    }
+
+    /* ---------- 5. fields ---------- */
+    const BIG = 8; // one field cell: two art pixels
+    class Field {
+      constructor(section) {
+        this.section = section;
+        this.canvas = document.createElement('canvas');
+        this.canvas.className = 'field';
+        this.canvas.ariaHidden = 'true';
+        this.ctx = this.canvas.getContext('2d');
+        // [red, green, blue, strongest alpha] for the pointer and for Jazpy
+        this.inks = section.matches('.section--light') ? [[11, 64, 156, 50], [253, 190, 52, 230]] : [[66, 124, 232, 96], [253, 190, 52, 200]];
+        section.prepend(this.canvas);
+        this.resize();
+      }
+      resize() {
+        const w = Math.floor(this.section.clientWidth / BIG);
+        const h = Math.floor(this.section.clientHeight / BIG);
+        if (w === this.w && h === this.h) return;
+        Object.assign(this, { w, h, heat: new Float32Array(w * h), ink: new Uint8Array(w * h), last: [], hot: false });
+        Object.assign(this.canvas, { width: w, height: h });
+        Object.assign(this.canvas.style, { width: `${w * BIG}px`, height: `${h * BIG}px` });
+      }
+      light(x, y, ink) {
+        if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+        this.heat[y * this.w + x] = 1;
+        this.ink[y * this.w + x] = ink;
+        this.hot = true;
+      }
+      warm(cx, cy, r, ink) {
+        for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(this.h - 1, cy + r); y++) {
+          for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(this.w - 1, cx + r); x++) {
+            const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
+            if (d < 1 && Math.random() > 0.3 + d * 0.65) this.light(x, y, ink);
+          }
+        }
+      }
+      // carry a trail on from where this ink was last, in section pixels: `drop` marks one spot of it
+      trail(x, y, ink, gap, drop) {
+        const to = [x / BIG, y / BIG];
+        const from = this.last[ink] ?? to;
+        this.last[ink] = to;
+        const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        if (far > 120) return;
+        // short moves add up until they are one gap long
+        if (far < gap) { this.last[ink] = from; return; }
+        for (let i = 1, n = Math.floor(far / gap); i <= n; i++) drop(mix(from[0], to[0], i / n), mix(from[1], to[1], i / n));
+      }
+      step(dt) {
+        const b = this.section.getBoundingClientRect();
+        const has = (y) => y > b.top && y < b.bottom;
+        if (pointer.on && has(pointer.y)) this.trail(pointer.x - b.left, pointer.y - b.top, 0, 2, (x, y) => this.warm(x, y, 5, 0)); else this.last[0] = null;
+        const feet = at.y - 30;
+        if (running && has(feet)) this.trail(at.x - b.left, feet - b.top, 1, 3.5, (x, y) => this.light(Math.floor(x + (Math.random() - 0.5) * 6), Math.floor(y), 1)); else this.last[1] = null;
+        if (!this.hot) return false;
+        this.hot = false;
+        const out = this.ctx.createImageData(this.w, this.h);
+        for (let i = 0; i < this.heat.length; i++) {
+          if (this.heat[i] <= 0) continue;
+          this.heat[i] -= dt / 0.9;
+          this.hot = true; // one more frame after the last cell goes, to wipe it
+          if (this.heat[i] <= 0) continue;
+          const [r, g, bl, a] = this.inks[this.ink[i]];
+          out.data.set([r, g, bl, (Math.ceil(this.heat[i] * 4) / 4) * a], i * 4);
+        }
+        this.ctx.putImageData(out, 0, 0);
+        return this.hot;
+      }
+    }
+    const fields = [...document.querySelectorAll('.section')].map((s) => new Field(s));
+    const headings = [...document.querySelectorAll('.section .hook')].map((h) => new Heading(h));
+    const fit = new ResizeObserver(() => { fields.forEach((f) => f.resize()); headings.forEach((h) => h.resize()); });
+    fields.forEach((f) => fit.observe(f.section));
+    document.fonts.ready.then(() => headings.forEach((h) => h.resize()));
+
     /* ---------- one loop, asleep when nothing moves ---------- */
     let frame = 0;
     let then = 0;
@@ -242,7 +392,7 @@
       const dt = Math.min(0.034, (now - then) / 1000 || 0.016);
       then = now;
       // every part must run each frame, so no short-circuit here
-      const busy = [walk(dt), ...lines.map((l) => l.step(dt)), paint(dt)].some(Boolean);
+      const busy = [walk(dt), ...[...lines, ...headings, ...fields].map((l) => l.step(dt)), paint(dt)].some(Boolean);
       frame = busy ? requestAnimationFrame(tick) : 0;
     };
     function wake() {
@@ -264,6 +414,15 @@
     hero.addEventListener('pointerleave', () => { prev = null; });
     // a tap or click sends one heartbeat across the wall, so phones can play too
     hero.addEventListener('click', () => { sweep ??= 0; wake(); });
+    // a tap or click further down leaves a burst of pixels, and Jazpy jumps when a format is picked
+    addEventListener('pointerdown', (e) => {
+      const f = fields.find((x) => x.section.contains(e.target));
+      if (!f) return;
+      const b = f.section.getBoundingClientRect();
+      f.warm((e.clientX - b.left) / BIG, (e.clientY - b.top) / BIG, 10, 0);
+      wake();
+    }, { passive: true });
+    document.addEventListener('change', () => { leapSpeed = 640; wake(); });
     if (drop) sweep = 0;
     measure();
   }
