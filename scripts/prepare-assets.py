@@ -25,8 +25,3 @@ for vid in ["Uw0kuOn_SKc"]:  # with Falkro
 logo = Image.open(SRC / "brand/logo-youtube-900.jpg")
 logo.resize((180, 180), Image.LANCZOS).convert("RGB").save("public/apple-touch-icon.png")
 print("wrote public/apple-touch-icon.png")
-
-# The world behind the page: the YouTube banner's perspective grid, sky (top) and floor (bottom) bands
-ban = Image.open(SRC / "brand/youtube-banner-full.jpg")  # 2560x1440
-save(ban.crop((0, 0, 2560, 500)), OUT / "world/grid-sky.jpg", q=82)
-save(ban.crop((0, 940, 2560, 1440)), OUT / "world/grid-floor.jpg", q=82)

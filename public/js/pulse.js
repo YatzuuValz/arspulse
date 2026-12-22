@@ -1,28 +1,31 @@
 // The page's one idea, moving: the heartbeat line from the logo, with Jazpy sitting on it.
-//  1. Wall: the pointer turns navy pixels back into the colours of real Arspulse posts.
-//  2. Pulse lines: the heartbeat follows the pointer; the line sags under Jazpy and springs when he leaves.
-//  3. Jazpy: hops off the first line, follows the scroll, and lands on the last line.
-//  4. Headings: scrolling runs a heartbeat through the letters; near the pointer they lift.
-//  5. Fields: behind each section, the pointer leaves blue pixels and Jazpy drops yellow crumbs.
+//  1. Pulse lines: the heartbeat follows the pointer; the line sags under Jazpy and springs when he leaves.
+//     The same beat runs along the border wherever the ground changes colour, driven by the scroll.
+//  2. Jazpy: hops off the first line, follows the scroll, and lands on the last line.
+//  3. Headings: scrolling runs a heartbeat through the letters; near the pointer they lift.
+//  4. Trails: behind the sections the pointer draws a heartbeat, and Jazpy leaves paw prints.
 // Nothing here is needed to read or use the page. With reduced motion the lines are drawn once, still.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const css = getComputedStyle(document.documentElement);
-  const WHITE = css.getPropertyValue('--white').trim();
-  const YELLOW = css.getPropertyValue('--yellow').trim();
-  const CELL = 4; // one art pixel
+  const root = document.documentElement;
   const BASE = 120; // resting height of a line inside its 200px strip
   const SAG = 36;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = (x) => x * x * (3 - 2 * x);
   const mix = (a, b, t) => a + (b - a) * t;
+  // sharp on dense screens without paying for 3x canvases
+  const sizeTo = (canvas, w, h) => {
+    const d = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(w * d);
+    canvas.height = Math.round(h * d);
+    canvas.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  };
 
-  const hero = document.querySelector('[data-hero]');
   const jazpy = document.querySelector('[data-jazpy]');
   const bubble = document.querySelector('.bubble');
   const pointer = { x: -1, y: -1, on: false };
 
-  /* ---------- 2. pulse lines ---------- */
+  /* ---------- 1. pulse lines ---------- */
   // One heartbeat, x from -1 to 1, height as a share of its size (up is negative), as in the logo.
   const BEAT = [[-1, 0], [-0.62, 0], [-0.46, -0.16], [-0.3, 0], [-0.17, 0.24], [0, -1], [0.17, 0.5], [0.31, 0], [0.47, -0.2], [0.64, 0], [1, 0]];
   const beat = (u) => {
@@ -45,8 +48,10 @@
     }
     resize() {
       this.w = this.canvas.clientWidth;
-      this.canvas.width = Math.ceil(this.w / CELL);
-      this.canvas.height = 200 / CELL;
+      sizeTo(this.canvas, this.w, 200);
+      const css = getComputedStyle(this.canvas);
+      this.ink = css.color;
+      this.hot = css.getPropertyValue('--beat');
       this.seat = this.w * 0.74;
       if (this.canvas.dataset.pulse === 'land') this.seat = this.w - Math.max(90, (this.w - 1440) / 2 + 130);
       this.home = this.w * 0.2;
@@ -78,19 +83,60 @@
       return busy;
     }
     draw() {
-      const { ctx, canvas } = this;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let last = Math.round(this.y(0) / CELL);
-      for (let i = 0; i < canvas.width; i++) {
-        const x = i * CELL;
-        const row = Math.round(this.y(x) / CELL);
-        ctx.fillStyle = Math.abs(x - this.beatX) < 60 ? YELLOW : WHITE;
-        ctx.fillRect(i, Math.min(row, last), 1, Math.abs(row - last) || 1);
-        last = row;
-      }
+      const { ctx, w } = this;
+      ctx.clearRect(0, 0, w, 200);
+      ctx.lineJoin = ctx.lineCap = 'round';
+      const stroke = (xs, colour, width) => {
+        ctx.beginPath();
+        xs.forEach((x) => ctx.lineTo(x, this.y(x)));
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      };
+      const peaks = BEAT.map((p) => this.beatX + p[0] * 84);
+      stroke([0, ...peaks, this.seat, w].filter((x) => x >= 0 && x <= w).sort((a, b) => a - b), this.ink, 2);
+      stroke(peaks.slice(1, -1), this.hot, 5);
       this.dirty = false;
     }
   }
+
+  // The border between two grounds: the lower one's colour, its top edge carrying one heartbeat.
+  class Edge {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.resize();
+    }
+    resize() {
+      this.w = this.canvas.clientWidth;
+      this.h = this.canvas.clientHeight;
+      sizeTo(this.canvas, this.w, this.h);
+      this.ctx.fillStyle = getComputedStyle(this.canvas).color;
+      this.at = null;
+    }
+    step() {
+      const top = this.canvas.getBoundingClientRect().top;
+      if (top > innerHeight || top < -this.h) return false;
+      // it crosses the screen from left to right as the border scrolls up
+      const at = mix(-0.05, 1.05, clamp(1 - top / innerHeight)) * this.w;
+      if (at !== this.at) { this.at = at; this.draw(); }
+      return false;
+    }
+    draw() {
+      const { ctx, w, h } = this;
+      const base = h * 0.78;
+      const reach = h * 1.1;
+      ctx.clearRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.moveTo(0, base);
+      for (const [u, v] of BEAT) ctx.lineTo(this.at + u * reach, base + v * h * (v < 0 ? 0.68 : 0.36));
+      ctx.lineTo(w, base);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.fill();
+    }
+  }
+  const edges = [...document.querySelectorAll('[data-edge]')].map((c) => new Edge(c));
   const lines = [...document.querySelectorAll('[data-pulse]')].map((c) => new Line(c));
   const line = (name) => lines.find((l) => l.canvas.dataset.pulse === name);
   const start = line('hero');
@@ -98,80 +144,14 @@
 
   if (still) {
     start.sag = SAG;
-    const redraw = () => lines.forEach((l) => { l.resize(); if (l === start) l.sag = SAG; l.draw(); });
+    const redraw = () => {
+      lines.forEach((l) => { l.resize(); if (l === start) l.sag = SAG; l.draw(); });
+      edges.forEach((e) => { e.resize(); e.at = e.w * 0.3; e.draw(); });
+    };
     redraw();
     addEventListener('resize', redraw);
   } else {
-    /* ---------- 1. the wall ---------- */
-    const wall = document.querySelector('[data-wall]');
-    const wctx = wall.getContext('2d');
-    const W = wall.width;
-    const H = wall.height;
-    const U = W / 96; // the trail is measured in ninety-sixths of the wall
-    const heat = new Float32Array(W * H);
-    let colours = null;
-    let hot = false;
-    let sweep = null; // column of the heartbeat crossing the wall
-    const img = new Image();
-    img.onload = () => { wctx.drawImage(img, 0, 0); colours = wctx.getImageData(0, 0, W, H); wctx.clearRect(0, 0, W, H); wake(); };
-    img.src = wall.dataset.wall;
-
-    const warm = (cx, cy, r, amount = 1) => {
-      for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, cy + r); y++) {
-        for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, cx + r); x++) {
-          const d = Math.hypot(x - cx, y - cy) / r;
-          // cells near the rim catch only sometimes, so the trail has a broken pixel edge
-          if (d < 1 && Math.random() > d * 0.8) heat[y * W + x] = Math.max(heat[y * W + x], amount);
-        }
-      }
-      hot = true;
-    };
-    // screen point to wall cell, matching object-fit: cover; object-position: 50% 0
-    const cell = (x, y) => {
-      const r = wall.getBoundingClientRect();
-      const s = Math.max(r.width / W, r.height / H);
-      return [(x - r.left - (r.width - W * s) / 2) / s, (y - r.top) / s];
-    };
-    let prev = null;
-    const trail = (x, y) => {
-      const to = cell(x, y);
-      const from = prev ?? to;
-      const n = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / U) || 1;
-      for (let i = 1; i <= n; i++) warm(mix(from[0], to[0], i / n), mix(from[1], to[1], i / n), 5.5 * U);
-      prev = to;
-    };
-    const paint = (dt) => {
-      if (!colours) return false;
-      if (sweep !== null) {
-        const to = sweep + dt * 80 * U;
-        const rowMid = cell(0, start.canvas.getBoundingClientRect().top + BASE)[1];
-        for (let x = sweep; x < to; x += U) {
-          const y = rowMid + beat((((x / U) % 48) - 24) / 14) * 15 * U;
-          warm(x, y, 4 * U);
-        }
-        sweep = to > W + 4 * U ? null : to;
-      }
-      if (!hot) return false;
-      hot = false;
-      const out = wctx.createImageData(W, H);
-      const fade = dt / 1.1;
-      for (let i = 0; i < heat.length; i++) {
-        if (heat[i] <= 0) continue;
-        heat[i] -= fade;
-        if (heat[i] <= 0) continue;
-        hot = true;
-        const p = i * 4;
-        if (!colours.data[p + 3]) continue;
-        out.data[p] = colours.data[p];
-        out.data[p + 1] = colours.data[p + 1];
-        out.data[p + 2] = colours.data[p + 2];
-        out.data[p + 3] = Math.ceil(Math.min(1, heat[i] * 1.6) * 4) * 63; // fades in four hard steps
-      }
-      wctx.putImageData(out, 0, 0);
-      return hot || sweep !== null;
-    };
-
-    /* ---------- 3. Jazpy ---------- */
+    /* ---------- 2. Jazpy ---------- */
     const at = { x: 0, y: 0, s: 1, r: 0 };
     let drop = scrollY < 40 ? 1 : 0; // 1 = above the screen, falling onto the line at first load
     let full = 174;
@@ -188,10 +168,10 @@
 
     const walk = (dt) => {
       const vh = innerHeight;
-      const vw = document.documentElement.clientWidth;
+      const vw = root.clientWidth;
       const wide = vw >= 1000;
       const top = scrollY;
-      const max = document.documentElement.scrollHeight - vh;
+      const max = root.scrollHeight - vh;
       const leave = smooth(clamp(top / (vh * 0.5)));
       const landTop = end.canvas.getBoundingClientRect().top;
       const land = smooth(clamp((vh - landTop - BASE + 60) / 200));
@@ -250,7 +230,7 @@
     }, { rootMargin: '-50% 0px -50% 0px' });
     document.querySelectorAll('[data-pose]').forEach((s) => watch.observe(s));
 
-    /* ---------- 4. headings ---------- */
+    /* ---------- 3. headings ---------- */
     class Heading {
       constructor(el) {
         this.el = el;
@@ -272,7 +252,7 @@
               const s = document.createElement('span');
               s.textContent = ch;
               word.append(s);
-              this.letters.push({ s, v: 0, row: 0, hot: false });
+              this.letters.push({ s, v: 0, set: 0, hot: false });
             }
             return word;
           }));
@@ -285,7 +265,7 @@
         for (const l of this.letters) {
           const r = l.s.getBoundingClientRect();
           l.x = r.left - o.left + r.width / 2;
-          l.y = r.top - o.top + r.height / 2 + l.row * CELL;
+          l.y = r.top - o.top + r.height / 2 + l.set;
         }
       }
       step(dt) {
@@ -302,87 +282,134 @@
           const goal = -beat(u) * 24 * drive + smooth(near) * 20;
           l.v += (goal - l.v) * k;
           if (Math.abs(goal - l.v) > 0.3) busy = true;
-          const row = Math.round(l.v / CELL); // whole art pixels only
-          if (row !== l.row) { l.row = row; l.s.style.transform = row ? `translateY(${-row * CELL}px)` : ''; }
-          const hot = row > 2;
+          const set = Math.abs(l.v) < 0.3 ? 0 : l.v;
+          if (Math.abs(set - l.set) > 0.05) { l.set = set; l.s.style.transform = set ? `translateY(${(-set).toFixed(1)}px)` : ''; }
+          const hot = l.v > 10;
           if (hot !== l.hot) l.s.classList.toggle('is-hot', (l.hot = hot));
         });
         return busy;
       }
     }
 
-    /* ---------- 5. fields ---------- */
-    const BIG = 8; // one field cell: two art pixels
-    class Field {
-      constructor(section) {
-        this.section = section;
-        this.canvas = document.createElement('canvas');
-        this.canvas.className = 'field';
-        this.canvas.ariaHidden = 'true';
-        this.ctx = this.canvas.getContext('2d');
-        // [red, green, blue, strongest alpha] for the pointer and for Jazpy
-        this.inks = section.matches('.section--light') ? [[11, 64, 156, 50], [253, 190, 52, 230]] : [[66, 124, 232, 96], [253, 190, 52, 200]];
-        section.prepend(this.canvas);
-        this.resize();
-      }
+    /* ---------- 4. trails ---------- */
+    // One canvas between the grounds and the content. Everything in it is kept in page coordinates.
+    const trails = {
+      canvas: document.createElement('canvas'),
+      line: [], // the pointer's heartbeat: { x, y, life, cut }
+      paws: [],
+      rings: [],
+      lead: null, // follows the pointer a little late, which rounds its path
+      run: 0, // px drawn, so the beats come at an even distance
+      foot: null,
+      side: 1,
+      shown: false,
       resize() {
-        const w = Math.floor(this.section.clientWidth / BIG);
-        const h = Math.floor(this.section.clientHeight / BIG);
-        if (w === this.w && h === this.h) return;
-        Object.assign(this, { w, h, heat: new Float32Array(w * h), ink: new Uint8Array(w * h), last: [], hot: false });
-        Object.assign(this.canvas, { width: w, height: h });
-        Object.assign(this.canvas.style, { width: `${w * BIG}px`, height: `${h * BIG}px` });
-      }
-      light(x, y, ink) {
-        if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
-        this.heat[y * this.w + x] = 1;
-        this.ink[y * this.w + x] = ink;
-        this.hot = true;
-      }
-      warm(cx, cy, r, ink) {
-        for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(this.h - 1, cy + r); y++) {
-          for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(this.w - 1, cx + r); x++) {
-            const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
-            if (d < 1 && Math.random() > 0.3 + d * 0.65) this.light(x, y, ink);
-          }
-        }
-      }
-      // carry a trail on from where this ink was last, in section pixels: `drop` marks one spot of it
-      trail(x, y, ink, gap, drop) {
-        const to = [x / BIG, y / BIG];
-        const from = this.last[ink] ?? to;
-        this.last[ink] = to;
-        const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
-        if (far > 120) return;
-        // short moves add up until they are one gap long
-        if (far < gap) { this.last[ink] = from; return; }
-        for (let i = 1, n = Math.floor(far / gap); i <= n; i++) drop(mix(from[0], to[0], i / n), mix(from[1], to[1], i / n));
-      }
+        sizeTo(this.canvas, this.canvas.clientWidth, this.canvas.clientHeight);
+        this.grounds = [...document.querySelectorAll('.section')].map((s) => {
+          const b = s.getBoundingClientRect();
+          return { top: b.top + scrollY, bottom: b.bottom + scrollY, dark: s.matches('.on-dark') };
+        });
+      },
+      ground(y) { return this.grounds.find((g) => y >= g.top && y < g.bottom); },
       step(dt) {
-        const b = this.section.getBoundingClientRect();
-        const has = (y) => y > b.top && y < b.bottom;
-        if (pointer.on && has(pointer.y)) this.trail(pointer.x - b.left, pointer.y - b.top, 0, 2, (x, y) => this.warm(x, y, 5, 0)); else this.last[0] = null;
-        const feet = at.y - 30;
-        if (running && has(feet)) this.trail(at.x - b.left, feet - b.top, 1, 3.5, (x, y) => this.light(Math.floor(x + (Math.random() - 0.5) * 6), Math.floor(y), 1)); else this.last[1] = null;
-        if (!this.hot) return false;
-        this.hot = false;
-        const out = this.ctx.createImageData(this.w, this.h);
-        for (let i = 0; i < this.heat.length; i++) {
-          if (this.heat[i] <= 0) continue;
-          this.heat[i] -= dt / 0.9;
-          this.hot = true; // one more frame after the last cell goes, to wipe it
-          if (this.heat[i] <= 0) continue;
-          const [r, g, bl, a] = this.inks[this.ink[i]];
-          out.data.set([r, g, bl, (Math.ceil(this.heat[i] * 4) / 4) * a], i * 4);
+        const kept = (list, secs) => { for (const p of list) p.life -= dt / secs; return list.filter((p) => p.life > 0); };
+        this.line = kept(this.line, 0.9);
+        this.paws = kept(this.paws, 2.2);
+        this.rings = kept(this.rings, 0.6);
+
+        const to = { x: pointer.x, y: pointer.y + scrollY };
+        let moving = false;
+        if (pointer.on && this.ground(to.y)) {
+          const from = this.lead ?? to;
+          const k = 1 - Math.exp(-dt / 0.05);
+          const lead = { x: mix(from.x, to.x, k), y: mix(from.y, to.y, k) };
+          const [dx, dy] = [lead.x - from.x, lead.y - from.y];
+          const far = Math.hypot(dx, dy);
+          moving = far > 0.4;
+          if (moving) {
+            for (let d = 0, n = Math.ceil(far / 4); d < n; d++) {
+              this.run += far / n;
+              const v = beat(((this.run % 300) - 150) / 46) * 26; // up is negative, as on the line
+              const t = (d + 1) / n;
+              // the beat stands upright on a sideways path and sideways on an upright one
+              const flip = dx < 0 ? -1 : 1;
+              this.line.push({ x: from.x + dx * t - (dy / far) * v * flip, y: from.y + dy * t + (dx / far) * v * flip, life: 1, cut: !this.lead });
+            }
+          }
+          this.lead = lead;
+        } else this.lead = null;
+
+        if (running) {
+          // on narrow screens the prints stay in the page margin, clear of the text
+          const slim = innerWidth < 1000;
+          const foot = { x: slim ? innerWidth - 10 : at.x, y: at.y - 12 + scrollY };
+          const wide = slim ? 3 : 9;
+          const last = (this.foot ??= foot);
+          const far = Math.hypot(foot.x - last.x, foot.y - last.y);
+          if (far > 400) this.foot = foot; // a jump link, not a walk
+          else if (far > 44) {
+            const turn = Math.atan2(foot.y - last.y, foot.x - last.x) + Math.PI / 2;
+            this.side *= -1;
+            this.paws.push({ x: foot.x + Math.cos(turn) * wide * this.side, y: foot.y + Math.sin(turn) * wide * this.side, turn, size: slim ? 0.75 : 1, life: 1 });
+            this.foot = foot;
+          }
+        } else this.foot = null;
+
+        const any = this.line.length + this.paws.length + this.rings.length > 0;
+        if (any || this.shown) this.draw();
+        this.shown = any;
+        return any || moving;
+      },
+      draw() {
+        const c = this.canvas.getContext('2d');
+        c.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
+        c.save();
+        c.translate(0, -scrollY);
+        c.lineCap = 'round';
+        for (let i = 1; i < this.line.length; i++) {
+          const p = this.line[i];
+          const g = !p.cut && this.ground(p.y);
+          if (!g) continue;
+          c.strokeStyle = g.dark ? '#7fa6ee' : '#0b409c';
+          c.globalAlpha = p.life * 0.5;
+          c.lineWidth = 1 + p.life * 2;
+          c.beginPath();
+          c.moveTo(this.line[i - 1].x, this.line[i - 1].y);
+          c.lineTo(p.x, p.y);
+          c.stroke();
         }
-        this.ctx.putImageData(out, 0, 0);
-        return this.hot;
-      }
-    }
-    const fields = [...document.querySelectorAll('.section')].map((s) => new Field(s));
+        for (const p of this.rings) {
+          c.strokeStyle = this.ground(p.y)?.dark ? '#7fa6ee' : '#0b409c';
+          c.globalAlpha = p.life * 0.6;
+          c.lineWidth = 3 * p.life;
+          c.beginPath();
+          c.arc(p.x, p.y, 8 + 72 * (1 - p.life ** 3), 0, 7);
+          c.stroke();
+        }
+        c.fillStyle = '#fdbe34';
+        for (const p of this.paws) {
+          if (!this.ground(p.y)) continue;
+          c.globalAlpha = Math.min(1, p.life * 1.6) * 0.9;
+          c.save();
+          c.translate(p.x, p.y);
+          c.rotate(p.turn);
+          c.scale(p.size, p.size);
+          for (const [x, y, rx, ry] of [[0, 2.5, 4.6, 3.8], [-5.6, -2.2, 1.7, 2.4], [-2.1, -5.4, 1.8, 2.6], [2.1, -5.4, 1.8, 2.6], [5.6, -2.2, 1.7, 2.4]]) {
+            c.beginPath();
+            c.ellipse(x, y, rx, ry, 0, 0, 7);
+            c.fill();
+          }
+          c.restore();
+        }
+        c.restore();
+      },
+    };
+    trails.canvas.className = 'trails';
+    trails.canvas.ariaHidden = 'true';
+    document.querySelector('main').prepend(trails.canvas);
     const headings = [...document.querySelectorAll('.section .hook')].map((h) => new Heading(h));
-    const fit = new ResizeObserver(() => { fields.forEach((f) => f.resize()); headings.forEach((h) => h.resize()); });
-    fields.forEach((f) => fit.observe(f.section));
+    const fit = new ResizeObserver(() => { trails.resize(); headings.forEach((h) => h.resize()); });
+    fit.observe(document.querySelector('main'));
     document.fonts.ready.then(() => headings.forEach((h) => h.resize()));
 
     /* ---------- one loop, asleep when nothing moves ---------- */
@@ -392,7 +419,7 @@
       const dt = Math.min(0.034, (now - then) / 1000 || 0.016);
       then = now;
       // every part must run each frame, so no short-circuit here
-      const busy = [walk(dt), ...[...lines, ...headings, ...fields].map((l) => l.step(dt)), paint(dt)].some(Boolean);
+      const busy = [walk(dt), ...[...lines, ...edges, ...headings, trails].map((l) => l.step(dt))].some(Boolean);
       frame = busy ? requestAnimationFrame(tick) : 0;
     };
     function wake() {
@@ -401,7 +428,7 @@
       frame = requestAnimationFrame(tick);
     }
 
-    const measure = () => { full = jazpy.offsetHeight; lines.forEach((l) => l.resize()); wake(); };
+    const measure = () => { full = jazpy.offsetHeight; [...lines, ...edges, trails].forEach((l) => l.resize()); wake(); };
     addEventListener('resize', measure);
     addEventListener('scroll', wake, { passive: true });
     addEventListener('pointermove', (e) => {
@@ -409,21 +436,14 @@
       Object.assign(pointer, { x: e.clientX, y: e.clientY, on: true });
       wake();
     }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { pointer.on = false; prev = null; wake(); });
-    hero.addEventListener('pointermove', (e) => { trail(e.clientX, e.clientY); wake(); }, { passive: true });
-    hero.addEventListener('pointerleave', () => { prev = null; });
-    // a tap or click sends one heartbeat across the wall, so phones can play too
-    hero.addEventListener('click', () => { sweep ??= 0; wake(); });
-    // a tap or click further down leaves a burst of pixels, and Jazpy jumps when a format is picked
+    root.addEventListener('pointerleave', () => { pointer.on = false; wake(); });
+    // a tap or click below the opening leaves a ring, and Jazpy jumps when a format is picked
     addEventListener('pointerdown', (e) => {
-      const f = fields.find((x) => x.section.contains(e.target));
-      if (!f) return;
-      const b = f.section.getBoundingClientRect();
-      f.warm((e.clientX - b.left) / BIG, (e.clientY - b.top) / BIG, 10, 0);
+      if (!e.target.closest('.section')) return;
+      trails.rings.push({ x: e.clientX, y: e.clientY + scrollY, life: 1 });
       wake();
     }, { passive: true });
     document.addEventListener('change', () => { leapSpeed = 640; wake(); });
-    if (drop) sweep = 0;
     measure();
   }
 }

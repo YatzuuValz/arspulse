@@ -7,7 +7,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = strings[lang];
 ---
-<footer class="foot">
+<footer class="foot on-dark">
   <div class="wrap foot__in">
     <Image src={logo} alt="Arspulse" width={128} densities={[1, 2, 3]} loading="lazy" />
     <ul class="foot__links" role="list">

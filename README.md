@@ -24,7 +24,7 @@ npm run preview    # serves dist/ at http://localhost:4321
 
 ### Images
 
-Originals go in `assets-src/`. `python -I scripts/prepare-assets.py` writes the photos, background and icon. `python -I scripts/pixel-assets.py` writes the pixel material: Jazpy, the wall, the section edge and the trimmed screenshots. It reads the brand Drive files from `assets-src/drive/`, which Git ignores because of their size. Astro makes the AVIF/WebP sizes at build time. `public/og.jpg` is a 1200×630 screenshot of the opening.
+Originals go in `assets-src/`. `python -I scripts/prepare-assets.py` writes the collaboration photos and the icon. `python -I scripts/brand-art.py` writes Jazpy, the logos and the trimmed screenshots. It reads the brand Drive files from `assets-src/drive/`, which Git ignores because of their size. Astro makes the AVIF/WebP sizes at build time. `public/og.jpg` is a 1200×630 screenshot of the opening.
 
 `scripts/trace-logo.py` turns the 900 px logo into the SVG mark (`src/assets/mark.svg`). It needs `potracer`, `numpy` and `Pillow`.
 

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from './Nav.astro';
-import World from './World.astro';
 import Opening from './Opening.astro';
 import Insight from './Insight.astro';
 import Collabs from './Collabs.astro';
@@ -14,7 +13,6 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 <Base lang={lang}>
-  <World />
   <Nav lang={lang} />
   <main>
     <Opening lang={lang} />

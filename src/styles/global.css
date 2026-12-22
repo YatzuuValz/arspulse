@@ -1,6 +1,6 @@
 @layer reset, tokens, base, layout, components;
 
-/* Jersey 10: every heading, label and button. The pixel half of the look; body text stays Schibsted. */
+/* Jersey 10: headings, labels and buttons. The only pixels on the page; everything else is smooth. */
 @font-face {
   font-family: "Jersey 10";
   font-style: normal;
@@ -41,22 +41,23 @@
 
 @layer tokens {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    /* The Brand Asset palette (white F2F7FF, blue 0B409C, navy 10316B, yellow FDBE34) on the dark grounds the brand posts on */
+    /* The Brand Asset palette: white F2F7FF, blue 0B409C, navy 10316B, yellow FDBE34 */
     --ink: #06122b;
-    --navy-900: #0a1f4a;
     --navy: #10316b;
     --blue: #0b409c;
     --yellow: #fdbe34;
     --yellow-press: #e9ab1c;
     /* the palette's own white, never #fff */
     --white: #f2f7ff;
-    --text: var(--white);
-    --text-2: #c3cde2;
-    --text-3: #a3b4d6;
-    --line: rgb(242 247 255 / 0.1);
-    --line-strong: rgb(242 247 255 / 0.18);
+
+    /* light ground by default; .on-dark swaps these */
+    --ground: var(--white);
+    --text: var(--ink);
+    --text-2: #33456b;
+    --text-3: #52648c;
+    --accent: var(--blue);
 
     --font-display: "Jersey 10", "Jersey Fallback", system-ui, sans-serif;
     --font-text: "Schibsted Grotesk", "Schibsted Fallback", system-ui, sans-serif;
@@ -76,22 +77,19 @@
     --max: 1440px;
     --nav-h: 60px;
 
-    /* one art pixel: corners, lines and Jazpy all sit on it */
-    --px: 4px;
+    --r: 16px; /* cards */
     /* Jazpy walks down this strip on wide screens; content stays out of it */
     --lane: 0px;
 
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --t-press: 100ms;
     --t-hover: 150ms;
-    --hover: rgb(242 247 255 / 0.06);
-
   }
 }
 
 @layer base {
   html {
-    background: var(--ink);
+    background: var(--white);
     color: var(--text);
     font-family: var(--font-text);
     font-size: 100%;
@@ -109,7 +107,7 @@
   body { min-height: 100svh; font-size: var(--step-0); }
   ::selection { background: var(--yellow); color: var(--ink); }
   a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-  :focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
   p { text-wrap: pretty; }
   h1, h2, h3 { text-wrap: balance; }
   .visually-hidden {
@@ -133,24 +131,15 @@
     /* on very wide screens the lane fits in the outer margin, so nothing extra is taken */
     .section > .wrap { padding-right: clamp(var(--pad-x), calc(var(--pad-x) + var(--lane) - max(0px, (100vw - var(--max)) / 2)), calc(var(--pad-x) + var(--lane))); }
   }
+  .on-dark { --ground: var(--navy); --text: var(--white); --text-2: #c3cde2; --text-3: #a3b4d6; --accent: var(--yellow); color: var(--text); }
+
+  /* Three layers: flat grounds, then the trails pulse.js draws, then the content */
+  main { position: relative; isolation: isolate; }
   .section { position: relative; padding-block: var(--section-y); }
-  /* pulse.js puts a field of big pixels behind each section's content */
-  .section > .wrap { position: relative; }
-  .field { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
-  .section--ink { background: radial-gradient(50% 40% at 88% 0%, rgb(42 91 184 / 0.22), transparent 70%), rgb(4 36 83 / 0.86); }
-  .section--navy {
-    background:
-      radial-gradient(60% 55% at 18% 0%, rgb(60 120 255 / 0.2), transparent 70%),
-      rgb(16 49 107 / 0.78);
-  }
-  /* the light section breaks into single pixels where it meets navy */
-  .section--light { background: var(--white); color: var(--ink); --text-2: #33456b; }
-  .section--light::before, .section--light::after {
-    content: ""; position: absolute; inset-inline: 0; height: 64px; background: var(--white); pointer-events: none;
-    -webkit-mask: url("/img/dither.png") 50% 100% / 768px 64px repeat-x; mask: url("/img/dither.png") 50% 100% / 768px 64px repeat-x;
-  }
-  .section--light::before { bottom: calc(100% - 1px); }
-  .section--light::after { top: calc(100% - 1px); transform: scaleY(-1); z-index: 1; }
+  .section::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--ground); }
+  .trails { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  /* where the ground changes colour, the heartbeat runs along the border (pulse.js) */
+  .edge { position: absolute; left: 0; bottom: calc(100% - 1px); z-index: -2; width: 100%; height: clamp(64px, 7vw, 96px); color: var(--ground); pointer-events: none; }
 
   .head { display: grid; gap: 20px; margin-bottom: clamp(40px, 5vw, 72px); }
   .head > p { color: var(--text-2); max-width: 44ch; font-size: var(--step-1); }
@@ -158,29 +147,23 @@
 
 @layer components {
   .hook { font-family: var(--font-display); font-weight: 400; line-height: 0.8; font-size: var(--pix-4); }
-  .hook em { font-style: normal; color: var(--yellow); }
-  .section--light .hook em { color: var(--blue); }
+  .hook em { font-style: normal; color: var(--accent); }
   /* pulse.js splits headings so the heartbeat can run through the letters; the ones it lifts swap colour */
   .word { display: inline-block; white-space: nowrap; }
-  .word > span { display: inline-block; }
-  .hook .is-hot { color: var(--yellow); }
-  .hook em .is-hot { color: var(--white); }
-  .section--light .hook .is-hot { color: var(--blue); }
-  .section--light .hook em .is-hot { color: var(--ink); }
-
-  /* A pixel frame: four shadows leave the corners open, so nothing is clipped, focus ring included */
-  .pix { --c: var(--ink); box-shadow: 0 calc(-1 * var(--px)) var(--c), 0 var(--px) var(--c), calc(-1 * var(--px)) 0 var(--c), var(--px) 0 var(--c); }
+  .word > span { display: inline-block; transition: color var(--t-hover) ease; }
+  .hook .is-hot { color: var(--accent); }
+  .hook em .is-hot { color: var(--text); }
 
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; margin: var(--px);
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 12px;
     min-height: 48px; padding: 8px 24px 10px; font-family: var(--font-display); font-size: var(--pix-1); line-height: 1;
     text-decoration: none; cursor: pointer;
-    transition: background-color var(--t-hover) ease, box-shadow var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
   }
-  .btn:focus-visible { outline-offset: 8px; }
+  .btn:focus-visible { border-radius: 12px; }
   .btn:active { transform: scale(0.96); }
-  .btn--primary { --c: var(--yellow); background: var(--c); color: var(--ink); }
-  @media (hover: hover) { .btn--primary:hover { --c: var(--yellow-press); } }
+  .btn--primary { background: var(--yellow); color: var(--ink); }
+  @media (hover: hover) { .btn--primary:hover { background: var(--yellow-press); } }
 
   .meta { color: var(--text-3); font-size: var(--step--1); }
 }
